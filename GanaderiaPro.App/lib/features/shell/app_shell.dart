@@ -13,25 +13,33 @@ import '../../core/permisos.dart';
 import '../../core/sesion_actual.dart';
 
 class ModuloMenu {
-  const ModuloMenu({required this.titulo, required this.icono, required this.ruta, required this.modulo});
+  const ModuloMenu({
+    required this.titulo,
+    required this.icono,
+    required this.ruta,
+    required this.modulo,
+    required this.grupo,
+  });
 
   final String titulo;
   final IconData icono;
   final String ruta;
   // HU-34: el menú muestra solo los módulos que el rol puede ver.
   final String modulo;
+  // Sección del menú lateral en la que aparece (como en el diseño).
+  final String grupo;
 }
 
 // HU-14: módulos del menú; HU-34: se filtran según los permisos del rol.
 const modulosDisponibles = [
-  ModuloMenu(titulo: 'Tablero', icono: Icons.space_dashboard_outlined, ruta: '/', modulo: Modulos.tablero),
-  ModuloMenu(titulo: 'Animales', icono: Icons.pets_outlined, ruta: '/ganado', modulo: Modulos.ganado),
+  ModuloMenu(titulo: 'Tablero', icono: Icons.space_dashboard_outlined, ruta: '/', modulo: Modulos.tablero, grupo: 'Principal'),
+  ModuloMenu(titulo: 'Animales', icono: Icons.pets_outlined, ruta: '/ganado', modulo: Modulos.ganado, grupo: 'Principal'),
+  ModuloMenu(titulo: 'Corrales', icono: Icons.fence, ruta: '/corrales', modulo: Modulos.corrales, grupo: 'Principal'),
+  ModuloMenu(titulo: 'Sanidad', icono: Icons.vaccines_outlined, ruta: '/sanidad', modulo: Modulos.sanidad, grupo: 'Principal'),
+  ModuloMenu(titulo: 'Socios', icono: Icons.handshake_outlined, ruta: '/socios', modulo: Modulos.colaboradores, grupo: 'Equipo'),
+  ModuloMenu(titulo: 'Colaboradores', icono: Icons.group_outlined, ruta: '/colaboradores', modulo: Modulos.colaboradores, grupo: 'Equipo'),
   // HU-36.1: el asistente lo ven todos los roles (como el tablero).
-  ModuloMenu(titulo: 'Asistente', icono: Icons.forum_outlined, ruta: '/asistente', modulo: Modulos.tablero),
-  ModuloMenu(titulo: 'Corrales', icono: Icons.fence, ruta: '/corrales', modulo: Modulos.corrales),
-  ModuloMenu(titulo: 'Sanidad', icono: Icons.vaccines_outlined, ruta: '/sanidad', modulo: Modulos.sanidad),
-  ModuloMenu(titulo: 'Colaboradores', icono: Icons.group_outlined, ruta: '/colaboradores', modulo: Modulos.colaboradores),
-  ModuloMenu(titulo: 'Socios', icono: Icons.handshake_outlined, ruta: '/socios', modulo: Modulos.colaboradores),
+  ModuloMenu(titulo: 'Asistente', icono: Icons.forum_outlined, ruta: '/asistente', modulo: Modulos.tablero, grupo: 'Herramientas'),
 ];
 
 // Estructura común de las pantallas internas: menú lateral fijo en
@@ -55,10 +63,10 @@ class AppShell extends StatelessWidget {
     final menu = _MenuLateral(seccionActiva: seccionActiva, enCajon: !menuFijo);
 
     return Scaffold(
-      drawer: menuFijo ? null : Drawer(width: 270, child: menu),
+      drawer: menuFijo ? null : Drawer(width: 260, child: menu),
       body: Row(
         children: [
-          if (menuFijo) SizedBox(width: 250, child: menu),
+          if (menuFijo) SizedBox(width: 240, child: menu),
           Expanded(
             child: Column(
               children: [
@@ -84,11 +92,11 @@ class _BarraSuperior extends StatelessWidget {
     final sesion = SesionActual.instancia;
 
     return Container(
-      height: 64,
+      height: 56,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       decoration: BoxDecoration(
         color: tema.colorScheme.surface,
-        border: Border(bottom: BorderSide(color: tema.colorScheme.outlineVariant)),
+        border: Border(bottom: BorderSide(color: tema.colorScheme.outlineVariant, width: 0.8)),
       ),
       child: Row(
         children: [
@@ -100,19 +108,20 @@ class _BarraSuperior extends StatelessWidget {
                 onPressed: () => Scaffold.of(context).openDrawer(),
               ),
             ),
-          // HU-15: nombre del rancho actual.
-          Icon(Icons.home_work_outlined, size: 20, color: tema.colorScheme.primary),
-          const SizedBox(width: 8),
           // Ocupa todo el ancho libre para que el perfil quede a la derecha;
           // adentro, el nombre se recorta si no entra junto al rol.
           Expanded(
             child: Row(
               children: [
+                // HU-15: nombre del rancho actual.
                 Flexible(
                   child: Text(
                     sesion.nombreRancho ?? 'GanaderíaPro',
                     overflow: TextOverflow.ellipsis,
-                    style: tema.textTheme.titleSmall,
+                    style: tema.textTheme.bodyMedium?.copyWith(
+                      color: tema.colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
                 ),
                 // HU-32: el rol de quien inició sesión, para saber siempre con
@@ -126,10 +135,10 @@ class _BarraSuperior extends StatelessWidget {
           ),
           // HU-46: aparece solo cuando el servidor no responde.
           IndicadorConexion(estado: EstadoConexion.instancia),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           // HU-40: alertas sin leer.
           const CampanaNotificaciones(),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           // HU-52: menú de perfil con el usuario, el rancho y "Cerrar sesión".
           PopupMenuButton<String>(
             tooltip: 'Perfil',
@@ -169,12 +178,12 @@ class _BarraSuperior extends StatelessWidget {
               ),
             ],
             child: CircleAvatar(
-              radius: 18,
-              backgroundColor: tema.colorScheme.primary,
-              foregroundColor: tema.colorScheme.onPrimary,
+              radius: 16,
+              backgroundColor: AppTheme.rancho700,
+              foregroundColor: Colors.white,
               child: Text(
                 iniciales(sesion.nombreUsuario),
-                style: tema.textTheme.labelLarge?.copyWith(color: tema.colorScheme.onPrimary),
+                style: tema.textTheme.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
               ),
             ),
           ),
@@ -184,6 +193,7 @@ class _BarraSuperior extends StatelessWidget {
   }
 }
 
+// Menú lateral verde rancho, agrupado en secciones como en el diseño.
 class _MenuLateral extends StatelessWidget {
   const _MenuLateral({required this.seccionActiva, required this.enCajon});
 
@@ -198,65 +208,117 @@ class _MenuLateral extends StatelessWidget {
     Navigator.of(context).pushNamedAndRemoveUntil(ruta, (route) => false);
   }
 
-
   @override
   Widget build(BuildContext context) {
     final textos = Theme.of(context).textTheme;
+    final visibles = modulosDisponibles.where((m) => SesionActual.instancia.puedeVer(m.modulo)).toList();
+    final grupos = <String>[];
+    for (final m in visibles) {
+      if (!grupos.contains(m.grupo)) grupos.add(m.grupo);
+    }
 
     return Container(
-      color: AppTheme.verdeNoche,
+      color: AppTheme.rancho800,
       child: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: AppTheme.rancho700.withValues(alpha: 0.5))),
+              ),
               child: Row(
                 children: [
                   Container(
-                    width: 34,
-                    height: 34,
+                    width: 32,
+                    height: 32,
                     decoration: BoxDecoration(
-                      color: AppTheme.verdeBrillante,
-                      borderRadius: BorderRadius.circular(10),
+                      color: AppTheme.rancho600,
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    child: const Icon(Icons.grass, size: 20, color: AppTheme.verdeNoche),
+                    child: const Icon(Icons.grass, size: 18, color: Colors.white),
                   ),
                   const SizedBox(width: 10),
-                  Flexible(
-                    child: Text(
-                      'GanaderíaPro',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: textos.titleLarge?.copyWith(color: Colors.white),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'GanaderíaPro',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textos.titleSmall?.copyWith(
+                            fontFamily: AppTheme.fuenteTitulos,
+                            color: Colors.white,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          'Gestión ganadera',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: textos.bodySmall?.copyWith(color: AppTheme.rancho400),
+                        ),
+                      ],
                     ),
                   ),
                 ],
               ),
             ),
-            for (final modulo in modulosDisponibles.where((m) => SesionActual.instancia.puedeVer(m.modulo)))
-              _OpcionMenu(
-                modulo: modulo,
-                activa: seccionActiva == modulo.ruta,
-                onTap: () => _ir(context, modulo.ruta),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
+                children: [
+                  for (final grupo in grupos) ...[
+                    _TituloGrupo(texto: grupo),
+                    for (final modulo in visibles.where((m) => m.grupo == grupo))
+                      _OpcionMenu(
+                        modulo: modulo,
+                        activa: seccionActiva == modulo.ruta,
+                        onTap: () => _ir(context, modulo.ruta),
+                      ),
+                    const SizedBox(height: 14),
+                  ],
+                ],
               ),
-            const Spacer(),
-            const Divider(color: Colors.white12, height: 1),
-            Padding(
+            ),
+            Container(
               padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: AppTheme.rancho700.withValues(alpha: 0.5))),
+              ),
               child: TextButton.icon(
                 onPressed: () => cerrarSesion(context),
                 style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFFFF8A80),
+                  foregroundColor: AppTheme.rancho300,
                   alignment: Alignment.centerLeft,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  textStyle: textos.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
                 ),
-                icon: const Icon(Icons.logout),
+                icon: const Icon(Icons.logout, size: 18),
                 label: const Text('Cerrar sesión'),
               ),
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _TituloGrupo extends StatelessWidget {
+  const _TituloGrupo({required this.texto});
+
+  final String texto;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 6),
+      child: Text(
+        texto.toUpperCase(),
+        style: AppTheme.mono.copyWith(fontSize: 11, color: AppTheme.rancho500, letterSpacing: 1.6),
       ),
     );
   }
@@ -271,31 +333,29 @@ class _OpcionMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = activa ? Colors.white : Colors.white70;
+    final color = activa ? Colors.white : AppTheme.rancho300;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: 1),
       child: Material(
-        color: activa ? AppTheme.verdeBrillante.withValues(alpha: 0.14) : Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
+        color: activa ? AppTheme.rancho600 : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppTheme.radio),
         child: InkWell(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(AppTheme.radio),
+          hoverColor: AppTheme.rancho700.withValues(alpha: 0.5),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             child: Row(
               children: [
-                Icon(modulo.icono, size: 20, color: activa ? AppTheme.verdeBrillante : color),
-                const SizedBox(width: 12),
+                Icon(modulo.icono, size: 18, color: color),
+                const SizedBox(width: 10),
                 Flexible(
                   child: Text(
                     modulo.titulo,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: color,
-                      fontWeight: activa ? FontWeight.w600 : FontWeight.w400,
-                    ),
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: color, fontWeight: FontWeight.w500),
                   ),
                 ),
               ],
@@ -328,20 +388,17 @@ class EtiquetaRol extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colores = Theme.of(context).colorScheme;
-    final color = rol == 'Propietario' ? colores.primary : colores.tertiary;
+    final propietario = rol == 'Propietario';
+    final fondo = propietario ? AppTheme.rancho50 : AppTheme.ambar50;
+    final texto = propietario ? AppTheme.rancho600 : AppTheme.ambar700;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(color: fondo, borderRadius: BorderRadius.circular(999)),
       child: Text(
         nombreDeRol(rol),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w600),
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: texto, fontWeight: FontWeight.w600),
       ),
     );
   }
@@ -354,7 +411,7 @@ class IndicadorConexion extends StatelessWidget {
 
   final EstadoConexion estado;
 
-  static const _ambar = Color(0xFFE8A317);
+  static const _ambar = AppTheme.ambar700;
 
   @override
   Widget build(BuildContext context) {
@@ -381,15 +438,14 @@ class IndicadorConexion extends StatelessWidget {
               margin: const EdgeInsets.only(left: 12),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.12),
+                color: enviando ? AppTheme.rancho50 : AppTheme.ambar50,
                 borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: color.withValues(alpha: 0.6)),
-                boxShadow: [BoxShadow(color: color.withValues(alpha: 0.25), blurRadius: 12)],
+                border: Border.all(color: enviando ? AppTheme.rancho200 : AppTheme.ambar200),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(enviando ? Icons.cloud_sync_rounded : Icons.cloud_off_rounded, size: 18, color: color),
+                  Icon(enviando ? Icons.cloud_sync_rounded : Icons.cloud_off_rounded, size: 16, color: color),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text.rich(
@@ -404,7 +460,8 @@ class IndicadorConexion extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: textos.labelMedium?.copyWith(
-                        color: enviando ? AppTheme.verdePrincipal : const Color(0xFF8A5A00),
+                        color: enviando ? AppTheme.rancho600 : AppTheme.ambar700,
+                        fontFamily: AppTheme.fuenteMono,
                       ),
                     ),
                   ),
@@ -476,7 +533,7 @@ class _CampanaNotificacionesState extends State<CampanaNotificaciones> {
             backgroundColor: tema.colorScheme.error,
             child: Icon(
               cantidad > 0 ? Icons.notifications_active_outlined : Icons.notifications_none_outlined,
-              color: tema.colorScheme.onSurface,
+              color: tema.colorScheme.onSurfaceVariant,
             ),
           ),
         );

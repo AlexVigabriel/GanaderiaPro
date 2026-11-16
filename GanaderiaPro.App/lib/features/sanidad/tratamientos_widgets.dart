@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/animal.dart';
 import '../../core/api_client.dart';
+import '../../core/app_theme.dart';
 import '../../core/formato.dart';
 import '../../core/sanidad.dart';
 import '../../core/validaciones_animal.dart';
@@ -222,7 +223,7 @@ class _FilaTratamiento extends StatelessWidget {
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
     final t = tratamiento;
-    final color = t.enCurso ? const Color(0xFFB7791F) : tema.colorScheme.onSurfaceVariant;
+    final color = t.enCurso ? AppTheme.ambar700 : tema.colorScheme.onSurfaceVariant;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tema.colorScheme.outlineVariant))),

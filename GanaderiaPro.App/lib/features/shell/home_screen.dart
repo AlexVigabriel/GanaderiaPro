@@ -184,12 +184,14 @@ class _IndicadoresTablero extends StatelessWidget {
 
         return LayoutBuilder(
           builder: (context, restricciones) {
-            const espacio = 16.0;
-            final columnas = restricciones.maxWidth >= 960
-                ? 4
-                : restricciones.maxWidth >= 480
-                    ? 2
-                    : 1;
+            // Como en el diseño: todas las tarjetas en una fila en pantallas
+            // anchas, 4 por fila en tablet y 2 en celular.
+            const espacio = 12.0;
+            final columnas = restricciones.maxWidth >= 1080
+                ? 8
+                : restricciones.maxWidth >= 600
+                    ? 4
+                    : 2;
             final ancho = (restricciones.maxWidth - espacio * (columnas - 1)) / columnas;
             return Wrap(
               spacing: espacio,
