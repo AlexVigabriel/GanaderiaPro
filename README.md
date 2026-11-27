@@ -13,6 +13,39 @@ Sistema de gestión ganadera: sitio público informativo, API (backend) y aplica
 | `GanaderiaPro.Tests` | Pruebas automatizadas del backend (xUnit + Moq). |
 | `GanaderiaPro.App` | Aplicación Flutter (web y móvil) con sus pruebas. |
 | `GanaderiaPro.SitioPublico` | Sitio público en HTML, CSS y JavaScript. |
+| `database` | `schema.sql` (estructura completa) y `seed.sql` (datos de demostración). |
+| `docs` | Manual técnico (PDF y DOCX) y diagramas de arquitectura y entidad-relación. |
+
+## Documentación
+
+El **Manual Técnico del Sistema** está en [`docs/Manual_Tecnico_GanaderiaPro.pdf`](docs/Manual_Tecnico_GanaderiaPro.pdf) (también en DOCX).
+
+## Arquitectura
+
+Cliente-servidor. La **API REST** en ASP.NET Core (.NET 10) está organizada en 4 capas (Clean Architecture): `Domain` → `Application` → `Infrastructure` → `Api`. La **app Flutter** (web y Android) llama a la API con JSON y un token **JWT**, y funciona sin conexión guardando lo pendiente en SQLite. Los datos viven en **PostgreSQL 16** dentro de Docker. Cada pedido pasa por el control de permisos por rol y módulo, y toda consulta se limita al rancho del usuario.
+
+![Diagrama de arquitectura](docs/GanaderiaPro_Diagrama_Arquitectura.png)
+
+Diagrama entidad-relación (14 tablas): [`docs/GanaderiaPro_Diagrama_ER.png`](docs/GanaderiaPro_Diagrama_ER.png).
+
+## Datos de prueba y credenciales
+
+Para cargar una base nueva con datos de demostración (rancho «Estancia La Esperanza», 16 animales, corrales, vacunas, preñeces y tratamientos):
+
+```
+psql -U postgres -d ganaderiapro -f database/schema.sql
+psql -U postgres -d ganaderiapro -f database/seed.sql
+```
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Propietario | `propietario@ganaderiapro.demo` | `Propietario2026` |
+| Socio (solo lectura) | `socio@ganaderiapro.demo` | `Socio2026` |
+| Veterinario | `veterinario@ganaderiapro.demo` | `Veterinario2026` |
+| Encargado de corrales | `corrales@ganaderiapro.demo` | `Corrales2026` |
+| Encargado de ingreso | `ingreso@ganaderiapro.demo` | `Ingreso2026` |
+
+Son cuentas de demostración, solo para el entorno de evaluación. Las variables de configuración están documentadas en [`.env.example`](.env.example).
 
 ## Ramas
 
