@@ -224,15 +224,35 @@ class _PanelMarca extends StatelessWidget {
     final titular = textos.displaySmall?.copyWith(height: 1.1, color: Colors.white, fontSize: 40);
 
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppTheme.rancho800, AppTheme.rancho900, AppTheme.rancho950],
-        ),
-      ),
+      decoration: const BoxDecoration(color: AppTheme.rancho950),
       child: Stack(
         children: [
+          // Foto del campo de fondo, cubierta por el verde de la marca: se
+          // ve desvanecida arriba y casi se apaga abajo, donde va el texto.
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/fondo-login.jpg',
+              fit: BoxFit.cover,
+              alignment: const Alignment(0.6, 0),
+              filterQuality: FilterQuality.medium,
+              excludeFromSemantics: true,
+            ),
+          ),
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    AppTheme.rancho800.withValues(alpha: 0.62),
+                    AppTheme.rancho900.withValues(alpha: 0.80),
+                    AppTheme.rancho950.withValues(alpha: 0.94),
+                  ],
+                ),
+              ),
+            ),
+          ),
           const Positioned.fill(child: CustomPaint(painter: _Surcos())),
           SafeArea(
             child: Padding(
