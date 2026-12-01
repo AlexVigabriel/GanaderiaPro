@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../core/api_client.dart';
+import '../../core/app_theme.dart';
 import '../../core/colaborador.dart';
 import '../../core/formato.dart';
 import '../../core/plan.dart';
@@ -286,7 +287,7 @@ class _FilaColaborador extends StatelessWidget {
 
   static Color _colorEstado(String estado, ColorScheme colores) => switch (estado) {
     'Activo' => colores.primary,
-    'Pendiente' => const Color(0xFFB7791F),
+    'Pendiente' => AppTheme.ambar700,
     _ => colores.onSurfaceVariant,
   };
 }

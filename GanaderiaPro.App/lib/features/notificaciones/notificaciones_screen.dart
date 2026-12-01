@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/api_client.dart';
+import '../../core/app_theme.dart';
 import '../../core/formato.dart';
 import '../../core/notificaciones.dart';
 import '../../core/widgets/componentes.dart';
@@ -167,7 +168,7 @@ class _FilaNotificacion extends StatelessWidget {
     final n = notificacion;
     final (icono, color) = switch (n.tipo) {
       'VacunaPendiente' => (Icons.vaccines_outlined, tema.colorScheme.primary),
-      'CorralLleno' => (Icons.fence, const Color(0xFFB7791F)),
+      'CorralLleno' => (Icons.fence, AppTheme.ambar700),
       'PartoProximo' => (Icons.pregnant_woman, tema.colorScheme.tertiary),
       // HU-38: el asistente no encontró un dato que le toca registrar.
       'DatoFaltante' => (Icons.edit_note, tema.colorScheme.error),

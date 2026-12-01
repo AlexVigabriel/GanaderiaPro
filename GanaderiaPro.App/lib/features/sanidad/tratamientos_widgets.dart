@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../core/animal.dart';
 import '../../core/api_client.dart';
+import '../../core/app_theme.dart';
 import '../../core/formato.dart';
 import '../../core/sanidad.dart';
 import '../../core/validaciones_animal.dart';
@@ -218,7 +219,7 @@ class _RegistroTratamientoState extends State<_RegistroTratamiento> {
 
 // Color de cada estado o resultado.
 Color _colorDeEstado(Tratamiento t, ThemeData tema) => switch ((t.estado, t.resultado)) {
-  ('EnCurso', _) => const Color(0xFFB7791F),
+  ('EnCurso', _) => AppTheme.ambar700,
   (_, 'Recuperado') => const Color(0xFF2F855A),
   (_, 'SinMejoria') => tema.colorScheme.error,
   (_, 'Derivado') => const Color(0xFF2B6CB0),

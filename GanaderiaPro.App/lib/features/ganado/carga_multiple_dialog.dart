@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/animal.dart';
 import '../../core/api_client.dart';
+import '../../core/app_theme.dart';
 import '../../core/catalogos.dart';
 import '../../core/conexion.dart';
 import '../../core/pendientes.dart';
@@ -736,7 +737,7 @@ class _Mensaje extends StatelessWidget {
     final error = tipo == _TipoMensaje.error;
     final color = switch (tipo) {
       _TipoMensaje.error => tema.colorScheme.error,
-      _TipoMensaje.sinConexion => const Color(0xFFB7791F),
+      _TipoMensaje.sinConexion => AppTheme.ambar700,
       _TipoMensaje.exito => tema.colorScheme.primary,
     };
     final lineas = texto != null ? [texto!] : textos;
