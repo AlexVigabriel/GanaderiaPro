@@ -469,6 +469,20 @@ class ApiClient {
     throw ApiException(_extraerMensajeError(response.body) ?? 'No se pudieron cargar los indicadores.');
   }
 
+  // Hembras con parto probable en los próximos días (tablero del veterinario).
+  Future<List<ProximaAParir>> listarProximasAParir({int dias = 30}) async {
+    final response = await _http.get(
+      Uri.parse('$baseUrl/api/tablero/proximas-a-parir?dias=$dias'),
+      headers: _headersAutenticados,
+    );
+    if (response.statusCode == 200) {
+      return [
+        for (final p in jsonDecode(response.body) as List<dynamic>) ProximaAParir.fromJson(p as Map<String, dynamic>),
+      ];
+    }
+    throw ApiException(_extraerMensajeError(response.body) ?? 'No se pudieron cargar los partos próximos.');
+  }
+
   // ---- HU-58: uso del plan (solo el propietario)
   Future<UsoPlan> obtenerUsoPlan() async {
     final response = await _http.get(Uri.parse('$baseUrl/api/plan/uso'), headers: _headersAutenticados);
