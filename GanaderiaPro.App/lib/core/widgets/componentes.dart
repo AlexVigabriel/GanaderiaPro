@@ -176,17 +176,21 @@ class Pildora extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: fondo, borderRadius: BorderRadius.circular(999)),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icono != null) ...[Icon(icono, size: 13, color: color), const SizedBox(width: 5)],
-          // Sin Flexible: va dentro de celdas de tabla, que no limitan el ancho.
-          Text(
-            texto,
-            maxLines: 1,
-            style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w500),
-          ),
-        ],
+      // Sin Flexible porque también va en celdas de tabla que no limitan el
+      // ancho; en una columna angosta se achica en lugar de desbordarse.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icono != null) ...[Icon(icono, size: 13, color: color), const SizedBox(width: 5)],
+            Text(
+              texto,
+              maxLines: 1,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w500),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -169,6 +169,7 @@ class _RegistroTratamientoState extends State<_RegistroTratamiento> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: DropdownButtonFormField<String>(
+                      isExpanded: true,
                       initialValue: _unidad,
                       decoration: _decoracion('Unidad', 'unidad'),
                       items: [for (final u in unidadesDosis) DropdownMenuItem(value: u, child: Text(u))],
