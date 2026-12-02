@@ -14,7 +14,11 @@ public record RegistrarAnimalRequest(
     string? Observaciones = null,
     bool Castrado = false,
     // HU-47: lo manda la app al sincronizar lo registrado sin conexión.
-    Guid? IdCliente = null);
+    Guid? IdCliente = null,
+    // Ingreso de animales comprados o traídos: fecha (por defecto, hoy) y de dónde vienen.
+    // Los nacidos en el rancho no se cargan aquí, sino al registrar el parto de la madre.
+    DateOnly? FechaIngreso = null,
+    string? Procedencia = null);
 
 public record AnimalResponse(
     Guid Id,
@@ -36,7 +40,12 @@ public record AnimalResponse(
     CausaMuerte? CausaMuerte,
     string? DetalleCausaMuerte,
     Guid? CorralId = null,
-    string? Corral = null);
+    string? Corral = null,
+    OrigenAnimal Origen = OrigenAnimal.Ingreso,
+    DateOnly? FechaIngreso = null,
+    string? Procedencia = null,
+    Guid? MadreId = null,
+    string? MadreArete = null);
 
 // HU-54: cambio de estado. Para Vendido o Fallecido se pide la fecha (y en
 // Fallecido, la causa); volver a Activo borra los datos de la baja.

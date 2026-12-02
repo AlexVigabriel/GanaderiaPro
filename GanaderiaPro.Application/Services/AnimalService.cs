@@ -189,6 +189,14 @@ public class AnimalService : IAnimalService
         return ToResponse(animal);
     }
 
+    // Crías nacidas en el rancho de esta madre, de la más reciente a la más antigua.
+    public async Task<IReadOnlyList<AnimalResponse>> ListarCriasAsync(Guid madreId)
+    {
+        var madre = await ObtenerDelRanchoActualAsync(madreId);
+        var crias = await _animalRepository.ListarCriasAsync(madre.RanchoId, madre.Id);
+        return crias.Select(ToResponse).ToList();
+    }
+
     public async Task<AnimalResponse> EditarAsync(Guid id, RegistrarAnimalRequest request)
     {
         var error = ValidarDatos(request);
@@ -218,7 +226,7 @@ public class AnimalService : IAnimalService
         var animal = await ObtenerDelRanchoActualAsync(id);
 
         // RN-05: eliminación física solo si no tiene eventos asociados
-        // (pesajes por ahora; vacunaciones y demás se suman con sus módulos).
+        // (pesajes, sanidad, preñeces, movimientos, cambios de estado o crías).
         if (await _animalRepository.TieneEventosAsync(animal.Id))
         {
             throw new ReglaDeNegocioException(
@@ -363,7 +371,8 @@ public class AnimalService : IAnimalService
     }
 
     // Devuelve el primer problema encontrado en los datos, o null si son válidos.
-    private static string? ValidarDatos(RegistrarAnimalRequest request)
+    // También la usa el registro de crías al cargar un parto.
+    internal static string? ValidarDatos(RegistrarAnimalRequest request)
     {
         var identificacion = NormalizarIdentificacion(request.Arete);
         if (identificacion.Length == 0)
@@ -417,6 +426,25 @@ public class AnimalService : IAnimalService
             return errorPeso;
         }
 
+        // Ingreso por compra o traslado: la fecha no puede ser futura ni anterior al nacimiento.
+        if (request.FechaIngreso is { } ingreso)
+        {
+            if (ingreso > Hoy())
+            {
+                return "La fecha de ingreso no puede ser futura.";
+            }
+
+            if (ingreso < nacimiento)
+            {
+                return "La fecha de ingreso no puede ser anterior al nacimiento.";
+            }
+        }
+
+        if (TextoDescriptivo.Validar(request.Procedencia, 100, "La procedencia") is { } errorProcedencia)
+        {
+            return errorProcedencia;
+        }
+
         if (request.Nombre?.Trim().Length > 100)
         {
             return "El nombre puede tener hasta 100 caracteres.";
@@ -438,7 +466,7 @@ public class AnimalService : IAnimalService
 
     private static DateOnly Hoy() => FechaRancho.Hoy();
 
-    private static string NormalizarIdentificacion(string? identificacion) =>
+    internal static string NormalizarIdentificacion(string? identificacion) =>
         (identificacion ?? string.Empty).Trim().ToUpperInvariant();
 
     private async Task<Animal?> BuscarReintentoAsync(Guid ranchoId, RegistrarAnimalRequest request) =>
@@ -456,8 +484,11 @@ public class AnimalService : IAnimalService
             // RN-04: todo animal nace Activo; las ventas y muertes se registran como baja (HU-54).
             Estado = EstadoAnimal.Activo,
             FechaRegistro = DateTime.UtcNow,
+            // El alta desde Animales es siempre un ingreso; los nacimientos vienen del parto.
+            Origen = OrigenAnimal.Ingreso,
         };
         CopiarDatos(request, animal);
+        animal.FechaIngreso ??= Hoy();
         return animal;
     }
 
@@ -474,6 +505,17 @@ public class AnimalService : IAnimalService
         animal.Observaciones = TextoOpcional(request.Observaciones);
         // Una hembra nunca queda marcada como castrada.
         animal.Castrado = request.Sexo == SexoAnimal.Macho && request.Castrado;
+
+        // Los datos del ingreso solo aplican a los animales que no nacieron en el rancho.
+        if (animal.Origen == OrigenAnimal.Ingreso)
+        {
+            if (request.FechaIngreso is { } ingreso)
+            {
+                animal.FechaIngreso = ingreso;
+            }
+
+            animal.Procedencia = TextoOpcional(request.Procedencia);
+        }
     }
 
     private static string? TextoOpcional(string? texto) => string.IsNullOrWhiteSpace(texto) ? null : texto.Trim();
@@ -486,7 +528,7 @@ public class AnimalService : IAnimalService
             ?? throw new RecursoNoEncontradoException("No se encontró el animal.");
     }
 
-    private static AnimalResponse ToResponse(Animal animal) =>
+    internal static AnimalResponse ToResponse(Animal animal) =>
         new(
             animal.Id,
             animal.Arete,
@@ -507,5 +549,10 @@ public class AnimalService : IAnimalService
             animal.CausaMuerte,
             animal.DetalleCausaMuerte,
             animal.CorralId,
-            animal.Corral?.Nombre);
+            animal.Corral?.Nombre,
+            animal.Origen,
+            animal.FechaIngreso,
+            animal.Procedencia,
+            animal.MadreId,
+            animal.Madre?.Arete);
 }

@@ -292,16 +292,45 @@ class ApiClient {
     }
   }
 
-  Future<void> registrarParto(String animalId, String prenezId, {required DateTime fecha}) async {
+  // El parto puede traer crías: el servidor las registra como animales nacidos
+  // en el rancho. Devuelve las identificaciones creadas y un aviso, si lo hay.
+  Future<ResultadoParto> registrarParto(
+    String animalId,
+    String prenezId, {
+    required DateTime fecha,
+    List<DatosCria> crias = const [],
+  }) async {
     final response = await _http.post(
       Uri.parse('$baseUrl/api/animales/$animalId/preneces/$prenezId/parto'),
       headers: _headersAutenticados,
-      body: jsonEncode({'fechaParto': DatosAnimal.fechaIso(fecha)}),
+      body: jsonEncode({
+        'fechaParto': DatosAnimal.fechaIso(fecha),
+        'crias': [for (final c in crias) c.toJson()],
+      }),
     );
 
     if (response.statusCode != 200) {
       throw ApiException(_extraerMensajeError(response.body) ?? 'No se pudo registrar el parto.');
     }
+
+    final cuerpo = jsonDecode(response.body);
+    final datos = cuerpo is Map<String, dynamic> ? cuerpo : const <String, dynamic>{};
+    final creadas = datos['crias'] is List ? datos['crias'] as List<dynamic> : const [];
+    return ResultadoParto(
+      aretes: [for (final c in creadas) (c as Map<String, dynamic>)['arete'] as String],
+      aviso: datos['aviso'] as String?,
+    );
+  }
+
+  // Crías nacidas en el rancho de una madre.
+  Future<List<Animal>> listarCrias(String madreId) async {
+    final response = await _http.get(Uri.parse('$baseUrl/api/animales/$madreId/crias'), headers: _headersAutenticados);
+
+    if (response.statusCode == 200) {
+      return [for (final a in jsonDecode(response.body) as List<dynamic>) Animal.fromJson(a as Map<String, dynamic>)];
+    }
+
+    throw ApiException(_extraerMensajeError(response.body) ?? 'No se pudieron cargar las crías.');
   }
 
   // RC-10: resultado «Confirmada» o «Vacia».
@@ -795,4 +824,13 @@ class ApiClient {
       return null;
     }
   }
+}
+
+// Resultado de registrar un parto: identificaciones de las crías creadas y,
+// si hizo falta, un aviso (por ejemplo, que el corral de la madre estaba lleno).
+class ResultadoParto {
+  const ResultadoParto({this.aretes = const [], this.aviso});
+
+  final List<String> aretes;
+  final String? aviso;
 }

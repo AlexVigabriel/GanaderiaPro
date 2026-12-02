@@ -19,6 +19,9 @@ public interface IAnimalRepository
     // HU-12: fallecidos con fecha de baja desde la fecha dada (año en curso).
     Task<int> ContarFallecidosDesdeAsync(Guid ranchoId, DateOnly desde);
 
-    // RN-05: si tiene eventos (pesajes o vacunaciones) no se elimina.
+    // Crías nacidas en el rancho de una madre.
+    Task<IReadOnlyList<Animal>> ListarCriasAsync(Guid ranchoId, Guid madreId);
+
+    // RN-05: si tiene eventos (pesajes, vacunaciones, crías, etc.) no se elimina.
     Task<bool> TieneEventosAsync(Guid animalId);
 }

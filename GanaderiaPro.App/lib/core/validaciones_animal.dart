@@ -131,3 +131,12 @@ String? validarObservacion(String? valor, [int maximo = 500]) {
 }
 
 double? leerPeso(String texto) => double.tryParse(texto.trim().replaceAll(',', '.'));
+
+// Ingreso por compra o traslado: ni futura ni anterior al nacimiento. Vacía
+// es válida (el servidor usa la fecha de hoy).
+String? validarFechaIngreso(DateTime? ingreso, DateTime? nacimiento) {
+  if (ingreso == null) return null;
+  if (ingreso.isAfter(_hoy())) return 'La fecha de ingreso no puede ser futura';
+  if (nacimiento != null && ingreso.isBefore(nacimiento)) return 'No puede ser anterior al nacimiento';
+  return null;
+}

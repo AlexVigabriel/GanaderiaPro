@@ -64,6 +64,20 @@ public class AnimalConfiguration : IEntityTypeConfiguration<Animal>
             .HasMaxLength(20)
             .IsRequired();
 
+        builder.Property(a => a.Origen)
+            .HasConversion<string>()
+            .HasMaxLength(20)
+            .IsRequired();
+
+        builder.Property(a => a.Procedencia)
+            .HasMaxLength(100);
+
+        // Una madre con crías no se elimina (RN-05); si igual se borrara, la cría queda sin madre.
+        builder.HasOne(a => a.Madre)
+            .WithMany()
+            .HasForeignKey(a => a.MadreId)
+            .OnDelete(DeleteBehavior.SetNull);
+
         // HU-23: si se borra el corral, el animal queda sin corral.
         builder.HasOne(a => a.Corral)
             .WithMany()

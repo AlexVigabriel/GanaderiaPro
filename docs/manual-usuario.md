@@ -71,13 +71,21 @@ Debajo se ve cuánto usás de tu plan (animales, colaboradores y socios).
 
 ### Registrar animales
 
+Hay dos formas de registrar un animal, según cómo llegó al rancho:
+
+- **Ingreso (compra o traslado):** desde **Animales → Agregar animales**, con la fecha de ingreso y la procedencia.
+- **Nacimiento en el rancho:** desde la ficha de la madre, al **Registrar parto** (ver *Reproducción* más abajo). La cría queda vinculada a la madre.
+
+Para un ingreso:
+
 1. **Animales → Agregar animales.**
 2. Se abre una tabla: cada fila es un animal. Completá:
    - **Identificación \*** (el número del arete): solo letras, números y guiones; se escribe en mayúsculas y no puede repetirse en el rancho, ni siquiera con animales dados de baja.
    - **Nombre** (opcional), **Sexo \***, **Raza \***, **Fecha de nacimiento \*** (no futura, hasta 25 años atrás) y **Peso al nacer** (opcional, entre 10 y 80 kg).
 3. **Valores por defecto:** arriba podés fijar sexo, raza o fecha para que se completen solos en las filas nuevas.
 4. Con **Agregar fila** sumás animales; con los botones de cada fila podés abrir el detalle, duplicarla o quitarla.
-5. **Cargar N animales** guarda todo.
+5. **Datos del ingreso:** debajo de la tabla, elegí la **fecha de ingreso** (por defecto, hoy; no puede ser futura ni anterior al nacimiento) y, si querés, la **procedencia** (feria, vendedor o estancia). Se aplican a todos los animales de la carga.
+6. **Cargar N animales** guarda todo.
 
 ### Buscar y filtrar
 
@@ -90,6 +98,8 @@ Al abrir un animal ves sus datos y estas secciones:
 - **Editar:** cambia los datos del animal.
 - **Pesajes:** registrá el peso con su fecha (mayor que 0 y hasta 1500 kg). El peso actual es el del pesaje más reciente; un pesaje con fecha anterior se agrega al historial sin cambiar el peso actual.
 - **Reproducción** (solo hembras): registrá la **fecha de servicio** y el sistema calcula el **parto probable** (servicio + 283 días). Después podés registrar el diagnóstico, el **parto** o un **aborto**; los dos últimos cierran la preñez.
+  - Al **registrar el parto** se cargan también las **crías**: identificación, sexo, peso al nacer y nombre (opcional). Cada cría se registra como **nacida en el rancho**, hija de la madre, con su raza, con la fecha del parto como nacimiento y en el corral de la madre (si está lleno, queda sin corral y el sistema avisa). Se pueden agregar hasta 3 crías (mellizos) o quitar la cría si nació muerta.
+  - La ficha de la madre muestra sus **crías nacidas en el rancho**, y la ficha de cada cría muestra su **madre**.
 - **Cambiar corral:** mueve el animal a otro corral.
 - **Historial:** línea de tiempo con vacunaciones, tratamientos, pesajes y movimientos de corral, del más reciente al más antiguo, con quién registró cada uno.
 

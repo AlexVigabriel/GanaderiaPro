@@ -27,18 +27,40 @@ String _iso(DateTime f) => DatosAnimal.fechaIso(f);
 // Simula el servidor: guarda las preñeces en memoria.
 class _Servidor {
   final preneces = <Map<String, dynamic>>[];
+  final crias = <Map<String, dynamic>>[];
   final pedidos = <String>[];
+  Map<String, dynamic>? ultimoParto;
 
   Future<http.Response> responder(http.Request request) async {
     pedidos.add('${request.method} ${request.url.path}');
+    if (request.method == 'GET' && request.url.path.endsWith('/crias')) return http.Response(jsonEncode(crias), 200);
     if (request.method == 'GET') return http.Response(jsonEncode(preneces), 200);
     final cuerpo = jsonDecode(request.body) as Map<String, dynamic>;
     if (request.url.path.endsWith('/parto')) {
+      ultimoParto = cuerpo;
       preneces.first
         ..['fechaParto'] = cuerpo['fechaParto']
         ..['abierta'] = false
         ..['estado'] = 'Parto';
-      return http.Response(jsonEncode(preneces.first), 200);
+      final nuevas = [
+        for (final c in cuerpo['crias'] as List<dynamic>)
+          {
+            'id': 'c${crias.length}',
+            'arete': (c as Map<String, dynamic>)['arete'],
+            'sexo': c['sexo'],
+            'raza': 'Nelore',
+            'peso': null,
+            'estado': 'Activo',
+            'fechaRegistro': '2026-12-02T12:00:00Z',
+            'fechaNacimiento': cuerpo['fechaParto'],
+            'pesoNacimiento': c['pesoNacimiento'],
+            'origen': 'Nacimiento',
+            'madreId': 'a1',
+            'madreArete': 'AR-010',
+          },
+      ];
+      crias.addAll(nuevas);
+      return http.Response(jsonEncode({...preneces.first, 'crias': nuevas, 'aviso': null}), 200);
     }
     // RC-10
     if (request.url.path.endsWith('/diagnostico')) {
@@ -132,14 +154,62 @@ void main() {
 
       await tester.tap(find.text('Registrar parto'));
       await tester.pumpAndSettle();
+      // La cría se registra en el mismo paso, como animal nacido en el rancho.
+      await tester.enterText(find.widgetWithText(TextField, 'Identificación *'), 'ar-011');
+      await tester.enterText(find.widgetWithText(TextField, 'Peso al nacer (kg)'), '31,5');
+      await tester.tap(find.text('Macho'));
+      await tester.pump();
       await tester.tap(find.widgetWithText(FilledButton, 'Registrar parto').last);
       await tester.pumpAndSettle();
     }, () => MockClient(servidor.responder));
 
     expect(servidor.pedidos, contains('POST /api/animales/a1/preneces/p0/parto'));
+    expect(servidor.ultimoParto!['crias'], [
+      {'arete': 'AR-011', 'sexo': 'Macho', 'pesoNacimiento': 31.5, 'nombre': null},
+    ]);
     expect(find.text('Preñada'), findsNothing);
     expect(find.textContaining('Parto ${_dma(hoy)}'), findsOneWidget);
     expect(find.text('Registrar servicio'), findsOneWidget);
+    expect(find.textContaining('Cría AR-011 registrada como nacida en el rancho'), findsOneWidget);
+    expect(find.text('Crías nacidas en el rancho (1)'), findsOneWidget);
+  });
+
+  testWidgets('El parto pide los datos de la cría y permite registrarlo sin cría', (tester) async {
+    SesionActual.instancia.guardar(token: 't', nombreRancho: 'R', nombreUsuario: 'Ana');
+    final hoy = fechaDeHoy();
+    final servicio = hoy.subtract(const Duration(days: 280));
+    final servidor = _Servidor()
+      ..preneces.add({
+        'id': 'p0',
+        'fechaServicio': _iso(servicio),
+        'fechaProbableParto': _iso(servicio.add(const Duration(days: 283))),
+        'fechaParto': null,
+        'abierta': true,
+        'observacion': null,
+      });
+
+    await http.runWithClient(() async {
+      await mostrar(tester);
+      await tester.tap(find.text('Registrar parto'));
+      await tester.pumpAndSettle();
+
+      // Sin identificación ni sexo no se envía.
+      await tester.tap(find.widgetWithText(FilledButton, 'Registrar parto').last);
+      await tester.pump();
+      expect(find.text('La identificación es obligatoria'), findsOneWidget);
+      expect(find.text('Elegí el sexo'), findsOneWidget);
+      expect(servidor.pedidos.where((p) => p.startsWith('POST')), isEmpty);
+
+      // Si la cría nació muerta, se quita y solo se cierra la preñez.
+      await tester.tap(find.byTooltip('Quitar cría'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Sin crías: solo se cierra la preñez'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Registrar parto').last);
+      await tester.pumpAndSettle();
+    }, () => MockClient(servidor.responder));
+
+    expect(servidor.ultimoParto!['crias'], isEmpty);
+    expect(find.text('Parto registrado.'), findsOneWidget);
   });
 
   testWidgets('Un rol con solo lectura ve la reproducción pero no puede registrar', (tester) async {

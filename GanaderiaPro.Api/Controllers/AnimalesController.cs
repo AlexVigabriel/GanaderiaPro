@@ -81,6 +81,20 @@ public class AnimalesController : ControllerBase
         }
     }
 
+    // Crías nacidas en el rancho de esta madre (registradas al cargar sus partos).
+    [HttpGet("{id:guid}/crias")]
+    public async Task<ActionResult<IReadOnlyList<AnimalResponse>>> ListarCrias(Guid id)
+    {
+        try
+        {
+            return Ok(await _animalService.ListarCriasAsync(id));
+        }
+        catch (RecursoNoEncontradoException ex)
+        {
+            return NotFound(new { mensaje = ex.Message });
+        }
+    }
+
     [HttpPut("{id:guid}")]
     public async Task<ActionResult<AnimalResponse>> Editar(Guid id, RegistrarAnimalRequest request)
     {
