@@ -1,0 +1,7 @@
+**/bin/
+**/obj/
+GanaderiaPro.App/
+GanaderiaPro.SitioPublico/
+GanaderiaPro.Tests/
+.git/
+.github/

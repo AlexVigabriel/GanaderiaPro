@@ -26,6 +26,14 @@ public enum CausaMuerte
     Otra
 }
 
+// Cómo llegó el animal al rancho. Los que nacen en el rancho se registran
+// desde el parto de la madre; los demás entran por compra o traslado.
+public enum OrigenAnimal
+{
+    Ingreso,
+    Nacimiento
+}
+
 // HU-74: categoría productiva según sexo, edad y castración.
 public enum CategoriaAnimal
 {
@@ -74,6 +82,14 @@ public class Animal
     public CausaMuerte? CausaMuerte { get; set; }
     // Detalle escrito a mano cuando la causa es "Otra".
     public string? DetalleCausaMuerte { get; set; }
+
+    // Origen del animal. Ingreso: comprado o traído de otro lugar, con su fecha
+    // y procedencia. Nacimiento: nacido en el rancho, hijo de la madre indicada.
+    public OrigenAnimal Origen { get; set; } = OrigenAnimal.Ingreso;
+    public DateOnly? FechaIngreso { get; set; }
+    public string? Procedencia { get; set; }
+    public Guid? MadreId { get; set; }
+    public Animal? Madre { get; set; }
 
     // HU-47: código que le puso el dispositivo al registrarlo sin conexión.
     // Si el envío se reintenta, el servidor lo reconoce y no lo duplica.

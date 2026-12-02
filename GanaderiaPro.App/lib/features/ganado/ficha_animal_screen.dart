@@ -249,6 +249,18 @@ class _FichaAnimalScreenState extends State<FichaAnimalScreen> {
                             ),
                             ('Peso al nacer', formatearPeso(animal.pesoNacimiento)),
                             ('Peso actual', formatearPeso(animal.peso)),
+                            // Origen: nacido en el rancho (con su madre) o ingreso por compra o traslado.
+                            if (animal.nacidoEnElRancho) ...[
+                              ('Origen', 'Nacido en el rancho'),
+                              ('Madre', animal.madreArete ?? '—'),
+                            ] else ...[
+                              ('Origen', 'Ingreso (compra o traslado)'),
+                              (
+                                'Fecha de ingreso',
+                                animal.fechaIngreso == null ? '—' : formatearFecha(animal.fechaIngreso!),
+                              ),
+                              if (animal.procedencia != null) ('Procedencia', animal.procedencia!),
+                            ],
                             ('Registrado el', formatearFecha(animal.fechaRegistro.toLocal())),
                           ];
                           return Wrap(
@@ -256,7 +268,20 @@ class _FichaAnimalScreenState extends State<FichaAnimalScreen> {
                             runSpacing: 20,
                             children: [
                               for (final (etiqueta, valor) in datos)
-                                SizedBox(width: ancho, child: _Dato(etiqueta: etiqueta, valor: valor)),
+                                SizedBox(
+                                  width: ancho,
+                                  child: etiqueta == 'Madre' && animal.madreId != null
+                                      ? _Dato(
+                                          etiqueta: etiqueta,
+                                          valor: valor,
+                                          onTap: () => Navigator.of(context).push(
+                                            MaterialPageRoute(
+                                              builder: (_) => FichaAnimalScreen(animalId: animal.madreId!),
+                                            ),
+                                          ),
+                                        )
+                                      : _Dato(etiqueta: etiqueta, valor: valor),
+                                ),
                             ],
                           );
                         },
@@ -352,10 +377,12 @@ Widget _tarjetaBaja(Animal animal, ThemeData tema) {
 }
 
 class _Dato extends StatelessWidget {
-  const _Dato({required this.etiqueta, required this.valor});
+  const _Dato({required this.etiqueta, required this.valor, this.onTap});
 
   final String etiqueta;
   final String valor;
+  // Si tiene, el valor se muestra como enlace (por ejemplo, a la ficha de la madre).
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
@@ -372,7 +399,19 @@ class _Dato extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 4),
-        Text(valor, style: tema.textTheme.bodyLarge),
+        if (onTap == null)
+          Text(valor, style: tema.textTheme.bodyLarge)
+        else
+          InkWell(
+            onTap: onTap,
+            child: Text(
+              valor,
+              style: tema.textTheme.bodyLarge?.copyWith(
+                color: tema.colorScheme.primary,
+                decoration: TextDecoration.underline,
+              ),
+            ),
+          ),
       ],
     );
   }

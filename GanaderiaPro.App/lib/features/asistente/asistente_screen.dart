@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/api_client.dart';
+import '../../core/sesion_actual.dart';
 import '../../core/asistente.dart';
 import '../../core/widgets/componentes.dart';
 import '../shell/app_shell.dart';
@@ -172,7 +173,7 @@ class _Bienvenida extends StatelessWidget {
           Text('Preguntas frecuentes', style: tema.textTheme.titleMedium),
           const SizedBox(height: 4),
           Text(
-            'Consultas generales sobre todo el rancho. Tocá una para preguntarla, o escribí la tuya abajo.',
+            '${_areaDelRol(SesionActual.instancia.rol)} Tocá una para preguntarla, o escribí la tuya abajo.',
             style: tema.textTheme.bodyMedium?.copyWith(color: tema.colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 16),
@@ -186,6 +187,14 @@ class _Bienvenida extends StatelessWidget {
   }
 }
 
+// Las preguntas sugeridas dependen del rol: cada uno ve las de su área.
+String _areaDelRol(String? rol) => switch (rol) {
+  'Veterinario' => 'Consultas sobre vacunas, sanidad y reproducción.',
+  'EncargadoCorrales' => 'Consultas sobre corrales y pesos.',
+  'EncargadoIngreso' => 'Consultas sobre el registro de animales.',
+  _ => 'Consultas generales sobre todo el rancho.',
+};
+
 class _Ejemplos extends StatelessWidget {
   const _Ejemplos({required this.ejemplos, required this.onElegir});
 
@@ -196,7 +205,8 @@ class _Ejemplos extends StatelessWidget {
   Widget build(BuildContext context) => Wrap(
     spacing: 8,
     runSpacing: 8,
-    children: [for (final e in ejemplos) ActionChip(label: Text(e), onPressed: () => onElegir(e))],
+    // Como máximo 4 sugerencias, sobre el área del rol.
+    children: [for (final e in ejemplos.take(4)) ActionChip(label: Text(e), onPressed: () => onElegir(e))],
   );
 }
 

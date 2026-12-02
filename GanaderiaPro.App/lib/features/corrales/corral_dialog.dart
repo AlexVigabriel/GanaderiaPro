@@ -60,7 +60,7 @@ class _FormularioCorralState extends State<_FormularioCorral> {
   }
 
   Future<void> _elegirAnimales() async {
-    final elegidos = await elegirAnimales(context, iniciales: _elegidos);
+    final elegidos = await elegirAnimales(context, iniciales: _elegidos, soloSinCorral: true);
     if (elegidos == null) return;
     setState(() {
       _elegidos
@@ -80,6 +80,7 @@ class _FormularioCorralState extends State<_FormularioCorral> {
       _errorServidor = null;
     });
     if (_errores.isNotEmpty) return;
+    if (!_editando && !await _confirmarMovimientos()) return;
 
     setState(() => _guardando = true);
     try {
@@ -96,6 +97,27 @@ class _FormularioCorralState extends State<_FormularioCorral> {
     } finally {
       if (mounted) setState(() => _guardando = false);
     }
+  }
+
+  // Avisa antes de sacar animales de otro corral (RN-07 se valida igual en el
+  // servidor; esto evita mover animales sin darse cuenta).
+  Future<bool> _confirmarMovimientos() async {
+    final conCorral = _elegidos.where((a) => a.corral != null).toList();
+    if (conCorral.isEmpty) return true;
+    final origenes = {for (final a in conCorral) a.corral!}.join(', ');
+    final cantidad = conCorral.length == 1 ? '1 animal se va a mover' : '${conCorral.length} animales se van a mover';
+    final confirmado = await showDialog<bool>(
+      context: context,
+      builder: (contexto) => AlertDialog(
+        title: const Text('Mover animales de otro corral'),
+        content: Text('$cantidad desde $origenes a este corral nuevo. ¿Continuar?'),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(contexto).pop(false), child: const Text('Cancelar')),
+          FilledButton(onPressed: () => Navigator.of(contexto).pop(true), child: const Text('Mover y crear')),
+        ],
+      ),
+    );
+    return confirmado ?? false;
   }
 
   @override

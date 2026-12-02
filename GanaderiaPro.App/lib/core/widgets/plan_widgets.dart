@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_theme.dart';
 import '../plan.dart';
 
 // HU-58: franja de aviso cuando el uso llega al 90 % o al límite del plan.
@@ -16,7 +17,7 @@ class AvisoLimitePlan extends StatelessWidget {
 
     final tema = Theme.of(context);
     final lleno = uso!.de(recurso)!.lleno;
-    final color = lleno ? tema.colorScheme.error : const Color(0xFFB7791F);
+    final color = lleno ? tema.colorScheme.error : AppTheme.ambar700;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
@@ -91,7 +92,7 @@ class _FilaUso extends StatelessWidget {
     final tema = Theme.of(context);
     final color = uso.lleno
         ? tema.colorScheme.error
-        : (uso.cercaDelLimite ? const Color(0xFFB7791F) : tema.colorScheme.primary);
+        : (uso.cercaDelLimite ? AppTheme.ambar700 : tema.colorScheme.primary);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/api_client.dart';
+import '../../core/app_theme.dart';
 import '../../core/corral.dart';
 import '../../core/permisos.dart';
 import '../../core/sesion_actual.dart';
@@ -213,7 +214,7 @@ class _CorralesScreenState extends State<CorralesScreen> {
 // Color de la ocupación: verde hasta 79 %, ámbar de 80 a 99 % y rojo lleno.
 Color colorOcupacion(int porcentaje, ColorScheme colores) {
   if (porcentaje >= 100) return colores.error;
-  if (porcentaje >= 80) return const Color(0xFFB7791F);
+  if (porcentaje >= 80) return AppTheme.ambar700;
   return colores.primary;
 }
 

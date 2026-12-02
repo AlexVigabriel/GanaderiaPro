@@ -31,3 +31,29 @@ class ResumenTablero {
         corralesActivos: json['corralesActivos'] as int,
       );
 }
+
+// Hembra con parto probable cercano (GET /api/tablero/proximas-a-parir).
+class ProximaAParir {
+  const ProximaAParir({
+    required this.animalId,
+    required this.arete,
+    this.nombre,
+    required this.fechaProbableParto,
+    required this.diasRestantes,
+  });
+
+  final String animalId;
+  final String arete;
+  final String? nombre;
+  final DateTime fechaProbableParto;
+  // Negativo si la fecha probable ya pasó sin registrar el parto.
+  final int diasRestantes;
+
+  factory ProximaAParir.fromJson(Map<String, dynamic> json) => ProximaAParir(
+    animalId: json['animalId'] as String,
+    arete: json['arete'] as String,
+    nombre: json['nombre'] as String?,
+    fechaProbableParto: DateTime.parse(json['fechaProbableParto'] as String),
+    diasRestantes: json['diasRestantes'] as int,
+  );
+}

@@ -13,6 +13,39 @@ Sistema de gestión ganadera: sitio público informativo, API (backend) y aplica
 | `GanaderiaPro.Tests` | Pruebas automatizadas del backend (xUnit + Moq). |
 | `GanaderiaPro.App` | Aplicación Flutter (web y móvil) con sus pruebas. |
 | `GanaderiaPro.SitioPublico` | Sitio público en HTML, CSS y JavaScript. |
+| `database` | `schema.sql` (estructura completa) y `seed.sql` (datos de demostración). |
+| `docs` | Manual técnico (PDF y DOCX) y diagramas de arquitectura y entidad-relación. |
+
+## Documentación
+
+El **Manual Técnico del Sistema** está en [`docs/Manual_Tecnico_GanaderiaPro.pdf`](docs/Manual_Tecnico_GanaderiaPro.pdf) (también en DOCX).
+
+## Arquitectura
+
+Cliente-servidor. La **API REST** en ASP.NET Core (.NET 10) está organizada en 4 capas (Clean Architecture): `Domain` → `Application` → `Infrastructure` → `Api`. La **app Flutter** (web y Android) llama a la API con JSON y un token **JWT**, y funciona sin conexión guardando lo pendiente en SQLite. Los datos viven en **PostgreSQL 16** dentro de Docker. Cada pedido pasa por el control de permisos por rol y módulo, y toda consulta se limita al rancho del usuario.
+
+![Diagrama de arquitectura](docs/GanaderiaPro_Diagrama_Arquitectura.png)
+
+Diagrama entidad-relación (14 tablas): [`docs/GanaderiaPro_Diagrama_ER.png`](docs/GanaderiaPro_Diagrama_ER.png).
+
+## Datos de prueba y credenciales
+
+Para cargar una base nueva con datos de demostración (rancho «Estancia La Esperanza», 16 animales, corrales, vacunas, preñeces y tratamientos):
+
+```
+psql -U postgres -d ganaderiapro -f database/schema.sql
+psql -U postgres -d ganaderiapro -f database/seed.sql
+```
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Propietario | `propietario@ganaderiapro.demo` | `Propietario2026` |
+| Socio (solo lectura) | `socio@ganaderiapro.demo` | `Socio2026` |
+| Veterinario | `veterinario@ganaderiapro.demo` | `Veterinario2026` |
+| Encargado de corrales | `corrales@ganaderiapro.demo` | `Corrales2026` |
+| Encargado de ingreso | `ingreso@ganaderiapro.demo` | `Ingreso2026` |
+
+Son cuentas de demostración, solo para el entorno de evaluación. Las variables de configuración están documentadas en [`.env.example`](.env.example).
 
 ## Ramas
 
@@ -54,10 +87,10 @@ git pull origin develop
 
 ## 2. Preparar el entorno (solo la primera vez)
 
-1. Abrí Docker Desktop y levantá PostgreSQL. Crea el contenedor `ganaderiapro-db`, con los datos en un volumen para que no se pierdan al reiniciar:
+1. Abrí Docker Desktop y levantá solo PostgreSQL. Crea el contenedor `ganaderiapro-db`, con los datos en un volumen para que no se pierdan al reiniciar:
 
    ```
-   docker compose up -d
+   docker compose up -d db
    ```
 
    El usuario y la contraseña del `docker-compose.yml` (`postgres` / `postgres`) son solo para tu base local en Docker.
@@ -78,6 +111,24 @@ git pull origin develop
    ```
 
 ## 3. Levantar el sistema
+
+### Todo con Docker (sin instalar .NET ni Flutter)
+
+```
+docker compose up -d --build
+```
+
+Levanta la base, la API (que crea las tablas sola al arrancar), la app web y el sitio público. La primera vez tarda varios minutos porque compila la app. Después se abre en:
+
+| Parte | Dirección |
+|---|---|
+| Sitio público | http://localhost:8091 |
+| App | http://localhost:8090 |
+| API | http://localhost:5199 |
+
+Para apagarlo: `docker compose down` (los datos quedan guardados en el volumen).
+
+### Para desarrollar
 
 Cada parte va en su propia terminal, desde la raíz del repositorio:
 
@@ -112,6 +163,18 @@ flutter test
 ```
 
 GitHub Actions corre las dos (`Backend (.NET)` y `App (Flutter)`) en cada push y Pull Request a `main` o `develop`.
+
+## Manual de usuario
+
+Cómo usar cada módulo del sistema: [docs/manual-usuario.md](docs/manual-usuario.md).
+
+## Despliegue gratuito (Render + Neon)
+
+`render.yaml` crea en Render la API (Docker), la app web y el sitio público; la base va en Neon (PostgreSQL). En Render: **New → Blueprint**, elegir el repositorio y pegar la URL de conexión de Neon en `ConnectionStrings__DefaultConnection`. La app para Android se compila apuntando a la API publicada:
+
+```
+flutter build apk --release --dart-define=API_URL=https://<tu-api>.onrender.com
+```
 
 ## 6. Cómo trabajar una historia de usuario
 

@@ -6,13 +6,13 @@
   <title>GanaderíaPro — Gestión ganadera para tu rancho</title>
   <meta
     name="description"
-    content="Registrá tu ganado, seguí su sanidad y organizá tus corrales desde un solo lugar, incluso sin señal en el campo. Prueba gratuita de 10 días."
+    content="Controlá tu ganado, corrales, vacunas, colaboradores y toda la información de tu rancho desde una sola plataforma, incluso sin conexión. Prueba gratuita de 10 días."
   />
-  <meta name="theme-color" content="#07150E" />
+  <meta name="theme-color" content="#1A3520" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="css/estilos.css" />
@@ -49,358 +49,202 @@
       </button>
 
       <ul class="menu" id="menu">
-        <li><a href="#inicio" class="enlace-menu">Inicio</a></li>
-        <li class="desplegable">
-          <button class="enlace-menu boton-desplegable" aria-expanded="false" aria-controls="menu-funciones">
-            Funciones <svg class="chevron"><use href="#i-abajo" /></svg>
-          </button>
-          <ul class="submenu" id="menu-funciones">
-            <li><a href="#f-ganado">Gestión de ganado</a></li>
-            <li><a href="#f-corrales">Corrales</a></li>
-            <li><a href="#f-sanidad">Sanidad</a></li>
-            <li><a href="#sin-conexion">Modo sin conexión</a></li>
-            <li><a href="#f-asistente">Asistente de consultas</a></li>
-          </ul>
-        </li>
+        <li><a href="#caracteristicas" class="enlace-menu">Características</a></li>
         <li><a href="#como-funciona" class="enlace-menu">Cómo funciona</a></li>
         <li><a href="#planes" class="enlace-menu">Planes</a></li>
-        <li class="desplegable">
-          <button class="enlace-menu boton-desplegable" aria-expanded="false" aria-controls="menu-recursos">
-            Recursos <svg class="chevron"><use href="#i-abajo" /></svg>
-          </button>
-          <ul class="submenu" id="menu-recursos">
-            <li><a href="#faq">Preguntas frecuentes</a></li>
-          </ul>
-        </li>
         <li class="menu-solo-movil"><a href="#" class="boton boton-contorno" data-ruta="/login">Iniciar sesión</a></li>
         <li class="menu-solo-movil"><a href="#" class="boton boton-primario" data-ruta="/registro">Crear cuenta</a></li>
       </ul>
 
       <div class="acciones-header">
-        <a href="#" class="boton boton-contorno" data-ruta="/login">Iniciar sesión</a>
+        <a href="#" class="enlace-sesion" data-ruta="/login">Iniciar sesión</a>
         <a href="#" class="boton boton-primario" data-ruta="/registro">Crear cuenta</a>
       </div>
     </nav>
   </header>
 
   <main>
-    <!-- Portada -->
+    <!-- Portada: texto a la izquierda, foto a la derecha -->
     <section id="inicio" class="hero">
-      <div class="hero-fondo" aria-hidden="true"></div>
-      <div class="contenedor hero-contenido">
-        <div class="hero-texto" data-revelar>
-          <p class="eyebrow">Gestión ganadera inteligente</p>
-          <h1>Tu rancho,<br /><span class="texto-verde">bajo control.</span></h1>
-          <p class="hero-subtitulo">
-            Registrá tu ganado, seguí su sanidad y organizá tus corrales desde un solo lugar,
-            incluso sin señal en el campo. Probalo gratis durante 10 días.
-          </p>
-          <div class="hero-botones">
-            <a href="#" class="boton boton-primario boton-grande" data-ruta="/registro">
-              Comenzar gratis <svg class="icono-boton"><use href="#i-flecha" /></svg>
-            </a>
-            <a href="#como-funciona" class="boton boton-contorno boton-grande">Ver cómo funciona</a>
-          </div>
-          <ul class="hero-rasgos">
-            <li><svg><use href="#i-sin-senal" /></svg>Funciona sin señal</li>
-            <li><svg><use href="#i-check" /></svg>10 días gratis</li>
-            <li><svg><use href="#i-check" /></svg>Celular y computadora</li>
-          </ul>
+      <div class="hero-texto" data-revelar>
+        <p class="eyebrow"><span class="eyebrow-linea"></span>Plataforma ganadera</p>
+        <h1>Gestiona tu ganado de forma <span class="texto-verde">inteligente</span></h1>
+        <p class="hero-subtitulo">
+          Controla tu ganado, corrales, vacunas, colaboradores y toda la información de tu rancho
+          desde una sola plataforma. Funciona incluso sin conexión a internet.
+        </p>
+        <div class="hero-botones">
+          <a href="#" class="boton boton-primario boton-grande" data-ruta="/registro">Comenzar gratis</a>
+          <a href="#como-funciona" class="boton boton-claro boton-grande">
+            <span class="icono-play"><svg><use href="#i-flecha" /></svg></span>Ver cómo funciona
+          </a>
         </div>
-        <div class="hero-telefono" data-revelar aria-hidden="true">
-          <div class="telefono">
-            <img src="img/app-celular.png" alt="" />
+        <ul class="hero-datos">
+          <li><strong>10 días</strong><span>Prueba gratuita</span></li>
+          <li><strong>Offline</strong><span>Registra sin señal</span></li>
+          <li><strong>Excel</strong><span>Importa y exporta</span></li>
+        </ul>
+      </div>
+      <div class="hero-foto" aria-hidden="true">
+        <img src="img/portada-ganado.jpg" alt="" />
+        <div class="hero-tarjeta">
+          <p class="hero-tarjeta-titulo"><span>Tu rancho · Hoy</span><span class="punto-vivo"></span></p>
+          <div class="hero-tarjeta-datos">
+            <div><svg><use href="#i-arete" /></svg><span>Total de ganado</span></div>
+            <div><svg><use href="#i-vacuna" /></svg><span>Por vacunar</span></div>
+            <div><svg><use href="#i-corral" /></svg><span>Corrales</span></div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- Funciones -->
-    <section id="funciones" class="seccion">
+    <!-- Características -->
+    <section id="caracteristicas" class="seccion">
       <div class="contenedor">
         <div class="encabezado-seccion" data-revelar>
-          <p class="eyebrow">Funciones</p>
-          <h2>Todo tu rancho en un solo lugar</h2>
-          <p class="bajada">Dejá las planillas sueltas: cada dato de tu ganado queda ordenado y a mano.</p>
+          <p class="eyebrow eyebrow-centro">Características</p>
+          <h2>Todo lo que necesitas en un solo lugar</h2>
+          <p class="bajada">Diseñado para ganaderos, con herramientas que simplifican el día a día del rancho.</p>
         </div>
         <div class="grilla-funciones">
-          <article class="tarjeta" id="f-ganado" data-revelar>
+          <article class="tarjeta" data-revelar>
             <span class="icono"><svg><use href="#i-arete" /></svg></span>
-            <h3>Gestión de ganado</h3>
-            <p>Registrá cada animal por su arete y consultá su ficha completa en segundos.</p>
+            <h3>Gestión de Ganado</h3>
+            <p>Registra cada animal por su arete, con historial de peso, raza, sexo y estado.</p>
           </article>
-          <article class="tarjeta" id="f-corrales" data-revelar>
-            <span class="icono"><svg><use href="#i-corral" /></svg></span>
-            <h3>Corrales</h3>
-            <p>Organizá tu ganado por corral, con su capacidad y ocupación siempre a la vista.</p>
+          <article class="tarjeta" data-revelar>
+            <span class="icono"><svg><use href="#i-casa" /></svg></span>
+            <h3>Control de Corrales</h3>
+            <p>Administra corrales, asigna animales y controla su capacidad y ocupación.</p>
           </article>
-          <article class="tarjeta" id="f-sanidad" data-revelar>
+          <article class="tarjeta" data-revelar>
             <span class="icono"><svg><use href="#i-vacuna" /></svg></span>
-            <h3>Sanidad</h3>
-            <p>Vacunas y tratamientos de cada animal, con aviso de las próximas dosis.</p>
+            <h3>Registro Veterinario</h3>
+            <p>Lleva el historial de vacunas y tratamientos, con aviso de las próximas dosis.</p>
           </article>
-          <article class="tarjeta" id="f-equipo" data-revelar>
+          <article class="tarjeta" data-revelar>
             <span class="icono"><svg><use href="#i-equipo" /></svg></span>
-            <h3>Tu equipo</h3>
-            <p>Sumá colaboradores y socios, cada uno con los permisos de su rol.</p>
+            <h3>Gestión de Colaboradores</h3>
+            <p>Agrega socios y colaboradores, cada uno con los permisos de su rol.</p>
           </article>
-          <article class="tarjeta" id="f-reportes" data-revelar>
+          <article class="tarjeta" data-revelar>
             <span class="icono"><svg><use href="#i-reporte" /></svg></span>
-            <h3>Reportes</h3>
-            <p>Exportá la información de tu rancho a Excel cuando la necesites.</p>
+            <h3>Reportes y Excel</h3>
+            <p>Exporta tu ganado a Excel o importa tus animales desde una planilla.</p>
           </article>
-          <article class="tarjeta" id="f-asistente" data-revelar>
+          <article class="tarjeta" data-revelar>
             <span class="icono"><svg><use href="#i-asistente" /></svg></span>
-            <h3>Asistente de consultas</h3>
-            <p>Preguntá cosas como «¿cuántas hembras tengo?» sin buscar a mano.</p>
+            <h3>Asistente de Consultas</h3>
+            <p>Pregunta cosas como «¿cuántas hembras hay en el corral Norte?» sin buscar a mano.</p>
           </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Modo sin conexión -->
-    <section id="sin-conexion" class="seccion seccion-destacada">
-      <div class="contenedor dos-columnas">
-        <div data-revelar>
-          <p class="eyebrow">Modo sin conexión</p>
-          <h2>¿Sin señal en el campo?<br /><span class="texto-verde">No hay problema.</span></h2>
-          <p class="bajada">
-            GanaderíaPro está pensado para donde se trabaja de verdad: lejos de la antena.
-          </p>
-          <ul class="lista-check">
-            <li><svg><use href="#i-check" /></svg>Registrá animales aunque no haya internet.</li>
-            <li><svg><use href="#i-check" /></svg>Tus registros quedan guardados en el dispositivo.</li>
-            <li><svg><use href="#i-check" /></svg>Se sincronizan solos apenas vuelve la señal.</li>
-          </ul>
-        </div>
-        <div class="estado-conexion" data-revelar aria-hidden="true">
-          <div class="aviso aviso-sin-senal">
-            <svg><use href="#i-sin-senal" /></svg>
-            <div>
-              <strong>Sin conexión</strong>
-              <span>3 registros pendientes de sincronizar</span>
-            </div>
-          </div>
-          <div class="registro-pendiente"><span>AR-0142 · Hembra · Nelore</span><em>Pendiente</em></div>
-          <div class="registro-pendiente"><span>AR-0143 · Macho · Gyr</span><em>Pendiente</em></div>
-          <div class="registro-pendiente"><span>AR-0144 · Hembra · Brahman</span><em>Pendiente</em></div>
-          <div class="aviso aviso-ok">
-            <svg><use href="#i-sincronizar" /></svg>
-            <div>
-              <strong>Conexión restaurada</strong>
-              <span>3 registros sincronizados</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- El sistema en acción -->
-    <section id="demo" class="seccion">
-      <div class="contenedor">
-        <div class="encabezado-seccion" data-revelar>
-          <p class="eyebrow">El sistema en acción</p>
-          <h2>Así se ve GanaderíaPro</h2>
-        </div>
-        <div class="pestanas" role="tablist" aria-label="Pantallas del sistema" data-revelar>
-          <button class="pestana activa" role="tab" aria-selected="true" aria-controls="panel-ingreso" id="tab-ingreso">Ingreso</button>
-          <button class="pestana" role="tab" aria-selected="false" aria-controls="panel-registro" id="tab-registro">Registro</button>
-          <button class="pestana" role="tab" aria-selected="false" aria-controls="panel-celular" id="tab-celular">En el celular</button>
-        </div>
-        <div class="vitrina" data-revelar>
-          <div class="panel activo" role="tabpanel" id="panel-ingreso" aria-labelledby="tab-ingreso">
-            <div class="navegador"><span></span><span></span><span></span></div>
-            <img src="img/app-ingreso.png" alt="Pantalla de ingreso de GanaderíaPro" loading="lazy" />
-          </div>
-          <div class="panel" role="tabpanel" id="panel-registro" aria-labelledby="tab-registro" hidden>
-            <div class="navegador"><span></span><span></span><span></span></div>
-            <img src="img/app-registro.png" alt="Pantalla de registro con el plan Intermedio elegido" loading="lazy" />
-          </div>
-          <div class="panel panel-celular" role="tabpanel" id="panel-celular" aria-labelledby="tab-celular" hidden>
-            <div class="telefono"><img src="img/app-celular.png" alt="GanaderíaPro en un celular" loading="lazy" /></div>
-          </div>
+          <article class="tarjeta" data-revelar>
+            <span class="icono"><svg><use href="#i-sin-senal" /></svg></span>
+            <h3>Modo Sin Conexión</h3>
+            <p>Registra animales sin internet y se sincronizan solos cuando vuelve la conexión.</p>
+          </article>
         </div>
       </div>
     </section>
 
     <!-- Cómo funciona -->
-    <section id="como-funciona" class="seccion seccion-destacada">
+    <section id="como-funciona" class="seccion seccion-oscura">
       <div class="contenedor">
         <div class="encabezado-seccion" data-revelar>
-          <p class="eyebrow">Cómo funciona</p>
-          <h2>Empezá en 3 pasos</h2>
+          <p class="eyebrow eyebrow-centro">Cómo funciona</p>
+          <h2>Empieza en minutos</h2>
         </div>
         <ol class="pasos">
           <li data-revelar>
             <span class="numero">01</span>
-            <h3>Creá tu cuenta</h3>
-            <p>Registrate en minutos y arrancá tu prueba gratuita de 10 días, sin tarjeta.</p>
+            <h3>Crea tu cuenta</h3>
+            <p>Registra tu rancho, elige tu plan y comienza tu prueba gratuita de 10 días.</p>
           </li>
           <li data-revelar>
             <span class="numero">02</span>
-            <h3>Cargá tu ganado</h3>
-            <p>Registrá tus animales con su arete, sexo, raza y peso.</p>
+            <h3>Registra tu ganado</h3>
+            <p>Agrega cada animal con su arete, raza, sexo y peso, o impórtalos desde Excel.</p>
           </li>
           <li data-revelar>
             <span class="numero">03</span>
-            <h3>Gestioná desde donde estés</h3>
-            <p>Consultá y actualizá tu rancho desde el celular o la computadora.</p>
+            <h3>Invita a tu equipo</h3>
+            <p>Suma socios y colaboradores para gestionar el rancho juntos.</p>
+          </li>
+          <li data-revelar>
+            <span class="numero">04</span>
+            <h3>Controla todo</h3>
+            <p>Consulta indicadores, vacunas y corrales desde el celular o la computadora.</p>
           </li>
         </ol>
       </div>
     </section>
 
-    <!-- Para quién es -->
-    <section id="para-quien" class="seccion">
-      <div class="contenedor">
-        <div class="encabezado-seccion" data-revelar>
-          <p class="eyebrow">Para todo el equipo</p>
-          <h2>Cada uno ve lo que necesita</h2>
-          <p class="bajada">Los permisos se ajustan al rol de cada persona dentro del rancho.</p>
-        </div>
-        <div class="grilla-roles">
-          <article class="tarjeta" data-revelar>
-            <span class="icono"><svg><use href="#i-casa" /></svg></span>
-            <h3>Propietario</h3>
-            <p>Ve todo el rancho, administra el plan y decide quién accede a qué.</p>
-          </article>
-          <article class="tarjeta" data-revelar>
-            <span class="icono"><svg><use href="#i-estetoscopio" /></svg></span>
-            <h3>Veterinario</h3>
-            <p>Registra vacunas y tratamientos, y sigue el calendario sanitario.</p>
-          </article>
-          <article class="tarjeta" data-revelar>
-            <span class="icono"><svg><use href="#i-portapapeles" /></svg></span>
-            <h3>Encargados</h3>
-            <p>Cargan animales, pesajes y movimientos de corral desde el campo.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
     <!-- Planes -->
-    <section id="planes" class="seccion seccion-destacada">
+    <section id="planes" class="seccion">
       <div class="contenedor">
         <div class="encabezado-seccion" data-revelar>
-          <p class="eyebrow">Planes</p>
-          <h2>Elegí el plan de tu rancho</h2>
-          <p class="bajada">Todos incluyen 10 días de prueba gratuita.</p>
+          <p class="eyebrow eyebrow-centro">Planes</p>
+          <h2>Elige el plan adecuado</h2>
+          <p class="bajada">Todos los planes incluyen 10 días de prueba gratuita.</p>
         </div>
         <div class="grilla-planes">
-          <article class="tarjeta plan" data-revelar>
+          <article class="plan" data-revelar>
             <h3>Básico</h3>
             <p class="plan-descripcion">Para empezar a ordenar tu rancho.</p>
             <ul class="lista-check">
               <li><svg><use href="#i-check" /></svg>Hasta 100 animales activos</li>
-              <li><svg><use href="#i-check" /></svg>Hasta 2 socios</li>
-              <li><svg><use href="#i-check" /></svg>Hasta 3 colaboradores</li>
+              <li><svg><use href="#i-check" /></svg>2 socios</li>
+              <li><svg><use href="#i-check" /></svg>3 colaboradores</li>
             </ul>
-            <a href="#" class="boton boton-contorno" data-ruta="/registro?plan=Basico">Comenzar</a>
+            <a href="#" class="boton boton-primario" data-ruta="/registro?plan=Basico">Comenzar</a>
           </article>
-          <article class="tarjeta plan plan-destacado" data-revelar>
+          <article class="plan plan-destacado" data-revelar>
             <p class="etiqueta">Más elegido</p>
             <h3>Intermedio</h3>
             <p class="plan-descripcion">Para ranchos en crecimiento.</p>
             <ul class="lista-check">
               <li><svg><use href="#i-check" /></svg>Hasta 200 animales activos</li>
-              <li><svg><use href="#i-check" /></svg>Hasta 4 socios</li>
-              <li><svg><use href="#i-check" /></svg>Hasta 5 colaboradores</li>
+              <li><svg><use href="#i-check" /></svg>4 socios</li>
+              <li><svg><use href="#i-check" /></svg>5 colaboradores</li>
             </ul>
-            <a href="#" class="boton boton-primario" data-ruta="/registro?plan=Intermedio">Comenzar</a>
+            <a href="#" class="boton boton-ambar" data-ruta="/registro?plan=Intermedio">Comenzar</a>
           </article>
-          <article class="tarjeta plan" data-revelar>
+          <article class="plan" data-revelar>
             <h3>Superior</h3>
-            <p class="plan-descripcion">Capacidades ampliadas para operaciones más grandes.</p>
+            <p class="plan-descripcion">Para operaciones más grandes.</p>
             <ul class="lista-check">
-              <li><svg><use href="#i-check" /></svg>Más animales, socios y colaboradores</li>
-              <li><svg><use href="#i-check" /></svg>Todas las funciones del sistema</li>
+              <li><svg><use href="#i-check" /></svg>Más animales activos</li>
+              <li><svg><use href="#i-check" /></svg>Más socios</li>
+              <li><svg><use href="#i-check" /></svg>Más colaboradores</li>
             </ul>
-            <a href="#" class="boton boton-contorno" data-ruta="/registro?plan=Superior">Comenzar</a>
+            <a href="#" class="boton boton-primario" data-ruta="/registro?plan=Superior">Comenzar</a>
           </article>
-        </div>
-      </div>
-    </section>
-
-    <!-- Preguntas frecuentes -->
-    <section id="faq" class="seccion">
-      <div class="contenedor contenedor-angosto">
-        <div class="encabezado-seccion" data-revelar>
-          <p class="eyebrow">Recursos</p>
-          <h2>Preguntas frecuentes</h2>
-        </div>
-        <div class="faq" data-revelar>
-          <details>
-            <summary>¿Cuánto dura la prueba gratuita?<svg><use href="#i-abajo" /></svg></summary>
-            <p>Diez días, contados desde que creás tu cuenta. No te pedimos tarjeta para empezar.</p>
-          </details>
-          <details>
-            <summary>¿Necesito internet para usarlo?<svg><use href="#i-abajo" /></svg></summary>
-            <p>Para la mayoría de las funciones sí, pero podés registrar animales sin conexión: quedan guardados en el dispositivo y se sincronizan solos cuando vuelve la señal.</p>
-          </details>
-          <details>
-            <summary>¿Cómo se identifica a cada animal?<svg><use href="#i-abajo" /></svg></summary>
-            <p>Por su número de arete, que no se puede repetir dentro de tu rancho.</p>
-          </details>
-          <details>
-            <summary>¿Otro rancho puede ver mis datos?<svg><use href="#i-abajo" /></svg></summary>
-            <p>No. Cada rancho accede únicamente a su propia información.</p>
-          </details>
-          <details>
-            <summary>¿Puedo sumar a mi equipo?<svg><use href="#i-abajo" /></svg></summary>
-            <p>Sí. Podés sumar socios y colaboradores según tu plan, y cada uno trabaja con los permisos de su rol.</p>
-          </details>
-          <details>
-            <summary>¿Qué pasa si llego al límite de mi plan?<svg><use href="#i-abajo" /></svg></summary>
-            <p>El sistema te avisa cuando estás cerca del límite y te indica qué plan necesitás para seguir creciendo.</p>
-          </details>
         </div>
       </div>
     </section>
 
     <!-- Llamado final -->
-    <section id="empezar" class="seccion">
-      <div class="contenedor">
-        <div class="cta" data-revelar>
-          <h2>Empezá hoy a ordenar<br /><span class="texto-verde">tu rancho.</span></h2>
-          <p>10 días gratis, sin tarjeta. Configurás tu cuenta en minutos.</p>
-          <a href="#" class="boton boton-primario boton-grande" data-ruta="/registro">
-            Crear cuenta gratis <svg class="icono-boton"><use href="#i-flecha" /></svg>
-          </a>
-        </div>
+    <section id="empezar" class="cta">
+      <div class="contenedor" data-revelar>
+        <h2>¿Listo para modernizar tu rancho?</h2>
+        <p>Crea tu cuenta y empieza a gestionar tu ganado hoy mismo.</p>
+        <a href="#" class="boton boton-blanco boton-grande" data-ruta="/registro">Comenzar gratis — Sin tarjeta de crédito</a>
       </div>
     </section>
   </main>
 
   <footer class="pie">
-    <div class="contenedor pie-grilla">
-      <div class="pie-marca">
-        <a href="#inicio" class="logo">
-          <span class="logo-marca"><svg><use href="#i-logo" /></svg></span>
-          GanaderíaPro
-        </a>
-        <p>Gestión ganadera para tu rancho: ganado, corrales y sanidad en un solo lugar.</p>
-      </div>
-      <nav aria-label="Producto">
-        <h4>Producto</h4>
-        <a href="#funciones">Funciones</a>
-        <a href="#sin-conexion">Modo sin conexión</a>
-        <a href="#planes">Planes</a>
-      </nav>
-      <nav aria-label="Recursos">
-        <h4>Recursos</h4>
-        <a href="#como-funciona">Cómo funciona</a>
-        <a href="#faq">Preguntas frecuentes</a>
-      </nav>
+    <div class="contenedor pie-fila">
+      <a href="#inicio" class="logo logo-pie">
+        <span class="logo-marca"><svg><use href="#i-logo" /></svg></span>
+        GanaderíaPro
+      </a>
+      <p>&copy; 2026 GanaderíaPro · Proyecto de Sistemas II</p>
       <nav aria-label="Acceso">
-        <h4>Acceso</h4>
         <a href="#" data-ruta="/login">Iniciar sesión</a>
         <a href="#" data-ruta="/registro">Crear cuenta</a>
       </nav>
     </div>
-    <div class="contenedor pie-legal">
-      <p>&copy; 2026 GanaderíaPro · Proyecto de Sistemas II</p>
-      <p>Foto de portada: «Brazilian Gyr Cattle», dominio público (Wikimedia Commons).</p>
-    </div>
+    <p class="contenedor pie-credito">Foto de portada: «Brazilian Gyr Cattle», dominio público (Wikimedia Commons).</p>
   </footer>
 
   <script src="js/script.js"></script>

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/animal.dart';
 import '../../core/api_client.dart';
+import '../../core/app_theme.dart';
 import '../../core/catalogos.dart';
 import '../../core/conexion.dart';
 import '../../core/pendientes.dart';
@@ -71,7 +72,7 @@ class _FilaCarga {
 
   bool get vacia => [arete, nombre, pesoNacimiento, peso, observaciones].every((c) => c.text.trim().isEmpty);
 
-  DatosAnimal aDatos() => DatosAnimal(
+  DatosAnimal aDatos({DateTime? fechaIngreso, String? procedencia}) => DatosAnimal(
     arete: normalizarIdentificacion(arete.text),
     sexo: sexo!,
     raza: raza!,
@@ -82,6 +83,8 @@ class _FilaCarga {
     color: color,
     observaciones: _texto(observaciones),
     castrado: castrado,
+    fechaIngreso: fechaIngreso,
+    procedencia: procedencia,
   );
 
   static String? _texto(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();
@@ -102,6 +105,10 @@ class _CargaMultipleAnimalesState extends State<CargaMultipleAnimales> {
   String? _sexoDefecto;
   String? _razaDefecto;
   DateTime? _nacimientoDefecto;
+  // Datos del ingreso: se aplican a todos los animales de esta carga (una compra o un traslado).
+  DateTime? _fechaIngreso = fechaDeHoy();
+  final _procedencia = TextEditingController();
+  String? _errorProcedencia;
   List<String> _resumenErrores = [];
   String? _aviso;
   bool _enviando = false;
@@ -113,6 +120,7 @@ class _CargaMultipleAnimalesState extends State<CargaMultipleAnimales> {
     for (final fila in _filas) {
       fila.dispose();
     }
+    _procedencia.dispose();
     super.dispose();
   }
 
@@ -178,6 +186,10 @@ class _CargaMultipleAnimalesState extends State<CargaMultipleAnimales> {
         'nombre': ?validarLargo(fila.nombre.text, 100),
         'observaciones': ?validarObservacion(fila.observaciones.text),
       };
+      // El animal no puede haber ingresado antes de nacer.
+      if (!errores.containsKey('nacimiento') && validarFechaIngreso(_fechaIngreso, fila.nacimiento) != null) {
+        errores['nacimiento'] = 'Nació después de la fecha de ingreso';
+      }
       if (!errores.containsKey('arete') && (aretes[normalizarIdentificacion(fila.arete.text)] ?? 0) > 1) {
         errores['arete'] = 'Repetido en la tabla';
       }
@@ -187,13 +199,16 @@ class _CargaMultipleAnimalesState extends State<CargaMultipleAnimales> {
         errores['arete'] = 'Ya está pendiente de sincronizar';
       }
       // Si el error está en un campo del detalle, se abre para que se vea.
-      if (errores.containsKey('peso') || errores.containsKey('observaciones')) fila.detalleAbierto = true;
+      if (errores.containsKey('pesoNacimiento') || errores.containsKey('observaciones')) fila.detalleAbierto = true;
 
       fila.errores = errores;
       resumen.addAll(errores.values.map((e) => 'Fila ${i + 1}: $e'));
     }
 
     if (_aCargar == 0) resumen.add('Completá al menos un animal.');
+    _errorProcedencia = validarObservacion(_procedencia.text, 100);
+    if (_errorProcedencia != null) resumen.add('Procedencia: $_errorProcedencia');
+    if (validarFechaIngreso(_fechaIngreso, null) case final e?) resumen.add(e);
     setState(() {
       _resumenErrores = resumen;
       _aviso = null;
@@ -214,7 +229,7 @@ class _CargaMultipleAnimalesState extends State<CargaMultipleAnimales> {
     }
 
     try {
-      final resultado = await _api.registrarLote(enviadas.map((f) => f.aDatos()).toList());
+      final resultado = await _api.registrarLote(enviadas.map(_datosDe).toList());
       if (!mounted) return;
 
       final rechazadas = {for (final r in resultado.rechazados) enviadas[r.fila - 1]: r.motivo};
@@ -253,9 +268,14 @@ class _CargaMultipleAnimalesState extends State<CargaMultipleAnimales> {
     }
   }
 
+  DatosAnimal _datosDe(_FilaCarga fila) => fila.aDatos(
+    fechaIngreso: _fechaIngreso,
+    procedencia: _procedencia.text.trim().isEmpty ? null : _procedencia.text.trim(),
+  );
+
   Future<void> _guardarSinConexion(List<_FilaCarga> filas) async {
     try {
-      await RegistrosPendientes.instancia.guardar(filas.map((f) => f.aDatos()).toList());
+      await RegistrosPendientes.instancia.guardar(filas.map(_datosDe).toList());
       _sinConexionTotal += filas.length;
       if (mounted) _cerrar();
     } catch (_) {
@@ -287,10 +307,12 @@ class _CargaMultipleAnimalesState extends State<CargaMultipleAnimales> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Agregar animales', style: tema.textTheme.headlineSmall),
+                      Text('Registrar ingreso de animales', style: tema.textTheme.headlineSmall),
                       const SizedBox(height: 4),
                       Text(
-                        'Completá la tabla y abrí el detalle de cada fila para sumar más datos.',
+                        'Animales comprados o traídos de otro lugar. Completá la tabla y abrí el detalle de cada '
+                        'fila para sumar más datos. Los terneros nacidos en el rancho se cargan con «Registrar '
+                        'nacimiento».',
                         style: tema.textTheme.bodyMedium?.copyWith(color: tema.colorScheme.onSurfaceVariant),
                       ),
                     ],
@@ -355,6 +377,8 @@ class _CargaMultipleAnimalesState extends State<CargaMultipleAnimales> {
                       label: const Text('Agregar fila'),
                     ),
                   ),
+                  const SizedBox(height: 16),
+                  _datosIngreso(tema),
                 ],
               ),
             ),
@@ -440,6 +464,57 @@ class _CargaMultipleAnimalesState extends State<CargaMultipleAnimales> {
     );
   }
 
+  // Fecha y procedencia del ingreso, comunes a toda la carga.
+  Widget _datosIngreso(ThemeData tema) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: tema.colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: tema.colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Datos del ingreso', style: tema.textTheme.titleSmall),
+          const SizedBox(height: 2),
+          Text(
+            'Se aplican a todos los animales de esta carga.',
+            style: tema.textTheme.bodySmall?.copyWith(color: tema.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 12),
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              SizedBox(
+                width: 220,
+                child: CampoFecha(
+                  valor: _fechaIngreso,
+                  titulo: 'Fecha de ingreso',
+                  hint: 'Fecha de ingreso',
+                  denso: true,
+                  onChanged: (f) => setState(() => _fechaIngreso = f),
+                ),
+              ),
+              SizedBox(
+                width: 420,
+                child: TextField(
+                  controller: _procedencia,
+                  decoration: InputDecoration(
+                    hintText: 'Procedencia (opcional): feria, vendedor o estancia',
+                    isDense: true,
+                    errorText: _errorProcedencia,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _encabezadoTabla(ThemeData tema) {
     final estilo = tema.textTheme.labelMedium?.copyWith(
       color: tema.colorScheme.onSurfaceVariant,
@@ -457,7 +532,7 @@ class _CargaMultipleAnimalesState extends State<CargaMultipleAnimales> {
           columna('Sexo *', _FilaWidget.anchoSexo),
           columna('Raza *', _FilaWidget.anchoRaza),
           columna('Nacimiento *', _FilaWidget.anchoFecha),
-          columna('Peso al nacer (kg)', _FilaWidget.anchoPeso),
+          columna('Peso de ingreso (kg)', _FilaWidget.anchoPeso),
           columna('Acciones', _FilaWidget.anchoAcciones),
         ],
       ),
@@ -586,9 +661,9 @@ class _FilaWidget extends StatelessWidget {
               _celda(
                 anchoPeso,
                 TextField(
-                  controller: fila.pesoNacimiento,
+                  controller: fila.peso,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: _decoracion('pesoNacimiento', hint: 'kg'),
+                  decoration: _decoracion('peso', hint: 'kg'),
                   onChanged: (_) => onCambio(),
                 ),
               ),
@@ -648,11 +723,11 @@ class _FilaWidget extends StatelessWidget {
             width: 180,
             child: _etiquetado(
               tema,
-              'Peso actual (kg)',
+              'Peso al nacer (kg)',
               TextField(
-                controller: fila.peso,
+                controller: fila.pesoNacimiento,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: _decoracion('peso', hint: 'kg'),
+                decoration: _decoracion('pesoNacimiento', hint: 'Si se conoce'),
               ),
             ),
           ),
@@ -736,7 +811,7 @@ class _Mensaje extends StatelessWidget {
     final error = tipo == _TipoMensaje.error;
     final color = switch (tipo) {
       _TipoMensaje.error => tema.colorScheme.error,
-      _TipoMensaje.sinConexion => const Color(0xFFB7791F),
+      _TipoMensaje.sinConexion => AppTheme.ambar700,
       _TipoMensaje.exito => tema.colorScheme.primary,
     };
     final lineas = texto != null ? [texto!] : textos;

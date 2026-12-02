@@ -22,7 +22,7 @@ public class AnimalRepository : IAnimalRepository
             a => a.RanchoId == ranchoId && a.Arete.ToUpper() == arete.ToUpper() && (excluirId == null || a.Id != excluirId));
 
     public Task<Animal?> ObtenerPorIdAsync(Guid ranchoId, Guid id) =>
-        _dbContext.Animales.Include(a => a.Corral).FirstOrDefaultAsync(a => a.RanchoId == ranchoId && a.Id == id);
+        _dbContext.Animales.Include(a => a.Corral).Include(a => a.Madre).FirstOrDefaultAsync(a => a.RanchoId == ranchoId && a.Id == id);
 
     public Task<Animal?> ObtenerPorIdClienteAsync(Guid ranchoId, Guid idCliente) =>
         _dbContext.Animales.Include(a => a.Corral).FirstOrDefaultAsync(a => a.RanchoId == ranchoId && a.IdCliente == idCliente);
@@ -75,7 +75,16 @@ public class AnimalRepository : IAnimalRepository
         await _dbContext.Preneces.AnyAsync(p => p.AnimalId == animalId) ||
         await _dbContext.Tratamientos.AnyAsync(t => t.AnimalId == animalId) ||
         await _dbContext.MovimientosCorral.AnyAsync(m => m.AnimalId == animalId) ||
-        await _dbContext.EventosEstadoAnimal.AnyAsync(e => e.AnimalId == animalId);
+        await _dbContext.EventosEstadoAnimal.AnyAsync(e => e.AnimalId == animalId) ||
+        await _dbContext.Animales.AnyAsync(a => a.MadreId == animalId);
+
+    public async Task<IReadOnlyList<Animal>> ListarCriasAsync(Guid ranchoId, Guid madreId) =>
+        await _dbContext.Animales
+            .Include(a => a.Corral)
+            .Where(a => a.RanchoId == ranchoId && a.MadreId == madreId)
+            .OrderByDescending(a => a.FechaNacimiento)
+            .ThenBy(a => a.Arete)
+            .ToListAsync();
 
     public async Task<IReadOnlyList<ConteoAnimales>> ContarPorEstadoYSexoAsync(Guid ranchoId) =>
         await _dbContext.Animales

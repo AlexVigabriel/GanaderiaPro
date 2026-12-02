@@ -229,8 +229,8 @@ void main() {
         final boton = find.byTooltip('$accion · Requiere conexión');
         expect(boton, findsOneWidget, reason: accion);
       }
-      // Agregar animales sigue disponible: sin conexión se pueden dar altas.
-      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Agregar animales')).onPressed, isNotNull);
+      // Registrar ingreso sigue disponible: sin conexión se pueden dar altas.
+      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Registrar ingreso')).onPressed, isNotNull);
     });
   });
 }
