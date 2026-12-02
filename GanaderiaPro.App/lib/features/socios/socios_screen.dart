@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/api_client.dart';
+import '../../core/app_theme.dart';
 import '../../core/colaborador.dart';
 import '../../core/formato.dart';
 import '../../core/plan.dart';
@@ -202,7 +203,7 @@ class _EstadoSocio extends StatelessWidget {
     final colores = Theme.of(context).colorScheme;
     final color = switch (estado) {
       'Activo' => colores.primary,
-      'Pendiente' => const Color(0xFFB7791F),
+      'Pendiente' => AppTheme.ambar700,
       _ => colores.onSurfaceVariant,
     };
     return Container(

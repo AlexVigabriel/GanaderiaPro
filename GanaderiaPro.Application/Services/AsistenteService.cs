@@ -20,17 +20,52 @@ public class AsistenteService : IAsistenteService
     // RC-04: preguntas frecuentes genéricas, válidas para cualquier rancho (no
     // nombran un animal ni un corral). Las consultas sobre un animal o un
     // corral concreto se escriben en la caja de texto.
+    // Como máximo 4 por rol, sobre su área de trabajo.
+    public const int MaximoEjemplos = 4;
+
+    // Propietario y socio: visión general del rancho.
     public static readonly IReadOnlyList<string> Ejemplos =
     [
         "¿Cuántos animales hay registrados?",
-        "¿Cuántos machos hay?",
-        "¿Cuántas hembras hay?",
         "¿Cuántos animales hay por raza?",
-        "¿Cuántos animales hay en cada corral?",
-        "¿Cuál es el peso promedio?",
         "¿Cuántas vacunaciones pendientes hay?",
         "¿Cuántas están próximas a parir?",
     ];
+
+    private static readonly IReadOnlyList<string> EjemplosVeterinario =
+    [
+        "¿Cuántas vacunaciones pendientes hay?",
+        "¿Cuántos animales están vacunados?",
+        "¿Cuántas están próximas a parir?",
+        "¿Cuántos animales fallecieron?",
+    ];
+
+    private static readonly IReadOnlyList<string> EjemplosCorrales =
+    [
+        "¿Cuántos animales hay en cada corral?",
+        "¿Cuántos corrales hay?",
+        "¿Cuál es el peso promedio?",
+        "¿Cuántas hembras hay en cada corral?",
+    ];
+
+    private static readonly IReadOnlyList<string> EjemplosIngreso =
+    [
+        "¿Cuántos animales hay registrados?",
+        "¿Cuántos animales hay por raza?",
+        "¿Cuántas hembras hay?",
+        "¿Cuántos animales se vendieron?",
+    ];
+
+    // Preguntas sugeridas según el rol de quien consulta.
+    public static IReadOnlyList<string> EjemplosPara(RolUsuario rol) => rol switch
+    {
+        RolUsuario.Veterinario => EjemplosVeterinario,
+        RolUsuario.EncargadoCorrales => EjemplosCorrales,
+        RolUsuario.EncargadoIngreso => EjemplosIngreso,
+        _ => Ejemplos,
+    };
+
+    public IReadOnlyList<string> EjemplosDelUsuario() => EjemplosPara(_currentUser.Rol);
 
     private enum Agrupacion { Ninguna, Raza, Corral }
 
@@ -428,6 +463,6 @@ public class AsistenteService : IAsistenteService
         new(texto, Reconocida: true, SinDatos: false, Responsable: null, Ejemplos: []);
 
     // No inventa datos: devuelve ejemplos de preguntas soportadas.
-    private static RespuestaAsistenteResponse NoReconocida() =>
-        new("No entendí la pregunta. Probá con alguna de estas:", Reconocida: false, SinDatos: false, Responsable: null, Ejemplos: Ejemplos);
+    private RespuestaAsistenteResponse NoReconocida() =>
+        new("No entendí la pregunta. Probá con alguna de estas:", Reconocida: false, SinDatos: false, Responsable: null, Ejemplos: EjemplosDelUsuario());
 }

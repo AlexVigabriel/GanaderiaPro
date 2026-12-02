@@ -1,3 +1,9 @@
+# GanaderíaPro completo en Docker: base de datos, API, app web y sitio público.
+#   docker compose up -d --build      -> todo el sistema
+#   docker compose up -d db           -> solo la base (para desarrollar con dotnet run / flutter run)
+# Direcciones: sitio http://localhost:8091 · app http://localhost:8090 · API http://localhost:5199
+# Las claves de acá son solo para uso local; en un servidor real se cambian.
+
 services:
   db:
     image: postgres:16
@@ -10,6 +16,47 @@ services:
       - "5432:5432"
     volumes:
       - ganaderiapro-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ganaderiapro"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: GanaderiaPro.Api/Dockerfile
+    container_name: ganaderiapro-api
+    environment:
+      ConnectionStrings__DefaultConnection: "Host=db;Port=5432;Database=ganaderiapro;Username=postgres;Password=postgres"
+      Jwt__SigningKey: "clave-local-de-docker-solo-para-desarrollo-2026"
+      # Crea o actualiza las tablas al arrancar: no hace falta dotnet ef.
+      Db__MigrarAlIniciar: "true"
+      PORT: "8080"
+    ports:
+      - "5199:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build:
+      context: ./GanaderiaPro.App
+      args:
+        API_URL: "http://localhost:5199"
+    container_name: ganaderiapro-app
+    ports:
+      - "8090:80"
+    depends_on:
+      - api
+
+  sitio:
+    image: nginx:1.27-alpine
+    container_name: ganaderiapro-sitio
+    volumes:
+      - ./GanaderiaPro.SitioPublico:/usr/share/nginx/html:ro
+    ports:
+      - "8091:80"
 
 volumes:
   ganaderiapro-db-data:

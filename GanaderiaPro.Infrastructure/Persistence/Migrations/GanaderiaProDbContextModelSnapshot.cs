@@ -59,6 +59,9 @@ namespace GanaderiaPro.Infrastructure.Persistence.Migrations
                     b.Property<DateOnly?>("FechaBaja")
                         .HasColumnType("date");
 
+                    b.Property<DateOnly?>("FechaIngreso")
+                        .HasColumnType("date");
+
                     b.Property<DateOnly?>("FechaNacimiento")
                         .HasColumnType("date");
 
@@ -66,6 +69,9 @@ namespace GanaderiaPro.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("IdCliente")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("MadreId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Nombre")
@@ -80,6 +86,11 @@ namespace GanaderiaPro.Infrastructure.Persistence.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
 
+                    b.Property<string>("Origen")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
                     b.Property<decimal?>("Peso")
                         .HasPrecision(7, 2)
                         .HasColumnType("numeric(7,2)");
@@ -87,6 +98,10 @@ namespace GanaderiaPro.Infrastructure.Persistence.Migrations
                     b.Property<decimal?>("PesoNacimiento")
                         .HasPrecision(7, 2)
                         .HasColumnType("numeric(7,2)");
+
+                    b.Property<string>("Procedencia")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<Guid>("RanchoId")
                         .HasColumnType("uuid");
@@ -104,6 +119,8 @@ namespace GanaderiaPro.Infrastructure.Persistence.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("CorralId");
+
+                    b.HasIndex("MadreId");
 
                     b.HasIndex("RanchoId", "Arete")
                         .IsUnique();
@@ -694,6 +711,11 @@ namespace GanaderiaPro.Infrastructure.Persistence.Migrations
                         .HasForeignKey("CorralId")
                         .OnDelete(DeleteBehavior.SetNull);
 
+                    b.HasOne("GanaderiaPro.Domain.Entities.Animal", "Madre")
+                        .WithMany()
+                        .HasForeignKey("MadreId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("GanaderiaPro.Domain.Entities.Rancho", "Rancho")
                         .WithMany("Animales")
                         .HasForeignKey("RanchoId")
@@ -701,6 +723,8 @@ namespace GanaderiaPro.Infrastructure.Persistence.Migrations
                         .IsRequired();
 
                     b.Navigation("Corral");
+
+                    b.Navigation("Madre");
 
                     b.Navigation("Rancho");
                 });

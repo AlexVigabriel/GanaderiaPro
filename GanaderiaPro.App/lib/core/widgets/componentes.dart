@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app_theme.dart';
 import '../formato.dart';
 import '../validaciones_animal.dart';
 
@@ -46,15 +47,15 @@ class _BotonAccionState extends State<BotonAccion> {
         child: Material(
           color: resaltado ? acento.withValues(alpha: 0.08) : Colors.transparent,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(10),
-            side: BorderSide(color: resaltado ? acento.withValues(alpha: 0.45) : colores.outlineVariant),
+            borderRadius: BorderRadius.circular(8),
+            side: BorderSide(color: resaltado ? acento.withValues(alpha: 0.35) : colores.outlineVariant),
           ),
           child: InkWell(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(8),
             onTap: widget.onPressed,
             child: SizedBox(
-              width: 36,
-              height: 36,
+              width: 32,
+              height: 32,
               child: Center(
                 child: widget.dibujo?.call(resaltado ? acento : colores.onSurfaceVariant) ??
                     Icon(widget.icono, size: 18, color: resaltado ? acento : colores.onSurfaceVariant),
@@ -150,24 +151,46 @@ class EtiquetaEstado extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colores = Theme.of(context).colorScheme;
-    final (color, texto) = switch (estado) {
-      'Activo' => (colores.primary, 'Activo'),
-      'Vendido' => (const Color(0xFFB7791F), 'Vendido'),
-      'Fallecido' => (colores.error, 'Fallecido'),
-      _ => (colores.onSurfaceVariant, estado),
+    final (fondo, color) = switch (estado) {
+      'Activo' => (const Color(0xFFDCFCE7), const Color(0xFF15803D)),
+      'Vendido' => (const Color(0xFFDBEAFE), const Color(0xFF1D4ED8)),
+      'Fallecido' => (const Color(0xFFFEE2E2), const Color(0xFFB91C1C)),
+      _ => (AppTheme.tierra50, AppTheme.tierra500),
     };
+    return Pildora(texto: estado, fondo: fondo, color: color);
+  }
+}
 
+// Etiqueta redondeada del diseño (rounded-full, texto chico de color sobre
+// un fondo suave del mismo tono).
+class Pildora extends StatelessWidget {
+  const Pildora({super.key, required this.texto, required this.fondo, required this.color, this.icono});
+
+  final String texto;
+  final Color fondo;
+  final Color color;
+  final IconData? icono;
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
-      ),
-      child: Text(
-        texto,
-        style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w600),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(color: fondo, borderRadius: BorderRadius.circular(999)),
+      // Sin Flexible porque también va en celdas de tabla que no limitan el
+      // ancho; en una columna angosta se achica en lugar de desbordarse.
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (icono != null) ...[Icon(icono, size: 13, color: color), const SizedBox(width: 5)],
+            Text(
+              texto,
+              maxLines: 1,
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color, fontWeight: FontWeight.w500),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -177,28 +200,15 @@ class EtiquetaEstado extends StatelessWidget {
 class EtiquetaPendiente extends StatelessWidget {
   const EtiquetaPendiente({super.key});
 
-  static const color = Color(0xFFC2410C);
+  static const color = Color(0xFFA85A00);
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.cloud_upload_outlined, size: 14, color: color),
-          const SizedBox(width: 6),
-          Text(
-            'Pendiente de sincronizar',
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w600),
-          ),
-        ],
-      ),
+    return const Pildora(
+      texto: 'Pendiente de sincronizar',
+      fondo: AppTheme.ambar50,
+      color: color,
+      icono: Icons.cloud_upload_outlined,
     );
   }
 }
@@ -215,28 +225,11 @@ class EtiquetaConflicto extends StatelessWidget {
     final color = Theme.of(context).colorScheme.error;
     return Tooltip(
       message: motivo,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: color.withValues(alpha: 0.35)),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.sync_problem_rounded, size: 14, color: color),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                'Conflicto',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.labelMedium?.copyWith(color: color, fontWeight: FontWeight.w600),
-              ),
-            ),
-          ],
-        ),
+      child: Pildora(
+        texto: 'Conflicto',
+        fondo: const Color(0xFFFEE2E2),
+        color: color,
+        icono: Icons.sync_problem_rounded,
       ),
     );
   }
@@ -306,16 +299,16 @@ class EtiquetaCategoria extends StatelessWidget {
     final tema = Theme.of(context);
     final sinCategoria = categoria == null;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: sinCategoria ? Colors.transparent : tema.colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(6),
         border: sinCategoria ? Border.all(color: tema.colorScheme.outlineVariant) : null,
       ),
       child: Text(
         categoria ?? 'Sin categoría',
-        style: tema.textTheme.labelMedium?.copyWith(
-          fontWeight: FontWeight.w600,
+        style: tema.textTheme.labelSmall?.copyWith(
+          fontWeight: FontWeight.w500,
           color: sinCategoria ? tema.colorScheme.onSurfaceVariant : tema.colorScheme.onSecondaryContainer,
         ),
       ),
@@ -323,7 +316,8 @@ class EtiquetaCategoria extends StatelessWidget {
   }
 }
 
-// HU-67: tarjeta de conteo (etiqueta, número grande e ícono).
+// HU-67: tarjeta de conteo como la del diseño: ícono en un cuadrado verde
+// claro, número grande en Fraunces y la etiqueta debajo.
 class TarjetaIndicador extends StatelessWidget {
   const TarjetaIndicador({super.key, required this.etiqueta, required this.valor, required this.icono});
 
@@ -334,51 +328,37 @@ class TarjetaIndicador extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
+    final oscuro = tema.brightness == Brightness.dark;
     return Card(
       margin: EdgeInsets.zero,
-      child: LayoutBuilder(
-        // En tarjetas angostas (celular) el ícono no entra junto a la etiqueta.
-        builder: (context, restricciones) {
-          final conIcono = restricciones.maxWidth >= 190;
-          return Padding(
-            padding: const EdgeInsets.all(20),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        etiqueta.toUpperCase(),
-                        style: tema.textTheme.labelMedium?.copyWith(
-                          letterSpacing: 1.2,
-                          fontWeight: FontWeight.w600,
-                          color: tema.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        valor?.toString() ?? '—',
-                        style: tema.textTheme.headlineMedium?.copyWith(fontWeight: FontWeight.w800),
-                      ),
-                    ],
-                  ),
-                ),
-                if (conIcono)
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: tema.colorScheme.primary.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(icono, size: 22, color: tema.colorScheme.primary),
-                  ),
-              ],
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: oscuro ? AppTheme.rancho700 : AppTheme.rancho100,
+                borderRadius: BorderRadius.circular(AppTheme.radio),
+              ),
+              child: Icon(icono, size: 19, color: oscuro ? AppTheme.rancho200 : AppTheme.rancho700),
             ),
-          );
-        },
+            const SizedBox(height: 12),
+            Text(
+              valor?.toString() ?? '—',
+              style: tema.textTheme.headlineSmall?.copyWith(fontSize: 26, height: 1.1),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              etiqueta,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: tema.textTheme.bodySmall?.copyWith(color: tema.colorScheme.onSurfaceVariant),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -418,15 +398,15 @@ class EncabezadoPantalla extends StatelessWidget {
               runSpacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(titulo, style: tema.textTheme.headlineMedium),
+                Text(titulo, style: tema.textTheme.headlineSmall?.copyWith(fontSize: 26)),
                 if (soloConsulta) const EtiquetaSoloConsulta(),
               ],
             ),
             if (subtitulo != null) ...[
-              const SizedBox(height: 6),
+              const SizedBox(height: 2),
               Text(
                 subtitulo!,
-                style: tema.textTheme.bodyLarge?.copyWith(color: tema.colorScheme.onSurfaceVariant),
+                style: tema.textTheme.bodyMedium?.copyWith(color: tema.colorScheme.onSurfaceVariant),
               ),
             ],
           ],
@@ -449,8 +429,9 @@ class EtiquetaSoloConsulta extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
+          color: tema.colorScheme.surfaceContainerLow,
           borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: tema.colorScheme.outline),
+          border: Border.all(color: tema.colorScheme.outlineVariant),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,

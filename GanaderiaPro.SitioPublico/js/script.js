@@ -27,54 +27,11 @@ menuToggle.addEventListener('click', () => {
 
 menu.querySelectorAll('a').forEach((enlace) => enlace.addEventListener('click', cerrarMenu));
 
-// --- Menús desplegables (Funciones, Recursos) ---
-// En computadora se abren al pasar el mouse (CSS); el clic sirve para
-// pantallas táctiles y teclado.
-const desplegables = document.querySelectorAll('.desplegable');
-
-desplegables.forEach((desplegable) => {
-  const boton = desplegable.querySelector('.boton-desplegable');
-  boton.addEventListener('click', (evento) => {
-    evento.stopPropagation();
-    const abrir = !desplegable.classList.contains('abierto');
-    desplegables.forEach((otro) => {
-      otro.classList.remove('abierto');
-      otro.querySelector('.boton-desplegable').setAttribute('aria-expanded', 'false');
-    });
-    desplegable.classList.toggle('abierto', abrir);
-    boton.setAttribute('aria-expanded', abrir ? 'true' : 'false');
-  });
-  desplegable.querySelectorAll('.submenu a').forEach((enlace) =>
-    enlace.addEventListener('click', () => desplegable.classList.remove('abierto')),
-  );
-});
-
-document.addEventListener('click', () => {
-  desplegables.forEach((desplegable) => {
-    desplegable.classList.remove('abierto');
-    desplegable.querySelector('.boton-desplegable').setAttribute('aria-expanded', 'false');
-  });
-});
-
 // --- El encabezado toma fondo al bajar ---
 const encabezado = document.getElementById('encabezado');
 const actualizarEncabezado = () => encabezado.classList.toggle('con-fondo', window.scrollY > 24);
 window.addEventListener('scroll', actualizarEncabezado, { passive: true });
 actualizarEncabezado();
-
-// --- Pestañas de "El sistema en acción" ---
-const pestanas = document.querySelectorAll('.pestana');
-
-pestanas.forEach((pestana) => {
-  pestana.addEventListener('click', () => {
-    pestanas.forEach((otra) => {
-      const activa = otra === pestana;
-      otra.classList.toggle('activa', activa);
-      otra.setAttribute('aria-selected', activa ? 'true' : 'false');
-      document.getElementById(otra.getAttribute('aria-controls')).hidden = !activa;
-    });
-  });
-});
 
 // --- Aparición de bloques al hacer scroll ---
 const observadorRevelar = new IntersectionObserver(

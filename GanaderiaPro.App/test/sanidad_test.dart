@@ -42,7 +42,7 @@ void main() {
       }),
     );
 
-    expect(find.text('VACUNADOS'), findsOneWidget);
+    expect(find.text('Vacunados'), findsOneWidget);
     expect(find.text('0'), findsNWidgets(3));
     expect(find.text('No hay dosis pendientes.'), findsOneWidget);
     expect(find.text('Todavía no hay vacunaciones registradas'), findsOneWidget);

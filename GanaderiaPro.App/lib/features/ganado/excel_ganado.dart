@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/animal.dart';
 import '../../core/api_client.dart';
+import '../../core/app_theme.dart';
 import '../../core/archivos.dart';
 import '../../core/permisos.dart';
 import '../../core/sesion_actual.dart';
@@ -166,7 +167,7 @@ class ResumenImportacion extends StatelessWidget {
     return AlertDialog(
       icon: Icon(
         resultado.rechazadas == 0 ? Icons.check_circle_outline : Icons.info_outline,
-        color: resultado.rechazadas == 0 ? tema.colorScheme.primary : const Color(0xFFB7791F),
+        color: resultado.rechazadas == 0 ? tema.colorScheme.primary : AppTheme.ambar700,
         size: 30,
       ),
       title: Text('${resultado.importadas} importadas, ${resultado.rechazadas} rechazadas'),

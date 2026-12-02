@@ -16,10 +16,12 @@ namespace GanaderiaPro.Api.Controllers;
 public class AnimalesController : ControllerBase
 {
     private readonly IAnimalService _animalService;
+    private readonly IPrenezService _prenezService;
 
-    public AnimalesController(IAnimalService animalService)
+    public AnimalesController(IAnimalService animalService, IPrenezService prenezService)
     {
         _animalService = animalService;
+        _prenezService = prenezService;
     }
 
     [HttpPost]
@@ -74,6 +76,39 @@ public class AnimalesController : ControllerBase
         try
         {
             return Ok(await _animalService.ObtenerPorIdAsync(id));
+        }
+        catch (RecursoNoEncontradoException ex)
+        {
+            return NotFound(new { mensaje = ex.Message });
+        }
+    }
+
+    // Nacimiento en el rancho, registrado desde Animales: crías hijas de la madre indicada.
+    // Si la madre tenía una preñez abierta, queda registrado como su parto.
+    [HttpPost("{id:guid}/nacimientos")]
+    public async Task<ActionResult<NacimientoResponse>> RegistrarNacimiento(Guid id, RegistrarNacimientoRequest request)
+    {
+        try
+        {
+            return Ok(await _prenezService.RegistrarNacimientoAsync(id, request));
+        }
+        catch (RecursoNoEncontradoException ex)
+        {
+            return NotFound(new { mensaje = ex.Message });
+        }
+        catch (ReglaDeNegocioException ex)
+        {
+            return BadRequest(new { mensaje = ex.Message });
+        }
+    }
+
+    // Crías nacidas en el rancho de esta madre (registradas al cargar sus partos).
+    [HttpGet("{id:guid}/crias")]
+    public async Task<ActionResult<IReadOnlyList<AnimalResponse>>> ListarCrias(Guid id)
+    {
+        try
+        {
+            return Ok(await _animalService.ListarCriasAsync(id));
         }
         catch (RecursoNoEncontradoException ex)
         {

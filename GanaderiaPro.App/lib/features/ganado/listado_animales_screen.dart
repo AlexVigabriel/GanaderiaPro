@@ -22,6 +22,7 @@ import 'carga_multiple_dialog.dart';
 import 'editar_animal_screen.dart';
 import 'excel_ganado.dart';
 import 'ficha_animal_screen.dart';
+import 'parto_dialog.dart';
 
 class ListadoAnimalesScreen extends StatefulWidget {
   const ListadoAnimalesScreen({super.key});
@@ -222,6 +223,24 @@ class _ListadoAnimalesScreenState extends State<ListadoAnimalesScreen> with Rout
     _cargar();
   }
 
+  // Terneros nacidos en el rancho: se registran aparte del ingreso, con su madre.
+  Future<void> _nacimiento() async {
+    final datos = await pedirDatosNacimiento(context);
+    if (datos == null || !mounted) return;
+    try {
+      final r = await _api.registrarNacimiento(datos.madre.id, fecha: datos.fecha, crias: datos.crias);
+      var mensaje = r.aretes.length == 1
+          ? 'Nacimiento registrado: ${r.aretes.first}, hijo de ${datos.madre.arete}.'
+          : 'Nacimiento registrado: ${r.aretes.join(' y ')}, hijos de ${datos.madre.arete}.';
+      if (r.cerroPrenez) mensaje = '$mensaje Se cerró su preñez.';
+      if (r.aviso != null) mensaje = '$mensaje ${r.aviso}';
+      _avisar(mensaje);
+      _cargar();
+    } on ApiException catch (e) {
+      _avisar(e.mensaje);
+    }
+  }
+
   void _verFicha(Animal animal) =>
       Navigator.of(context).push(MaterialPageRoute(builder: (_) => FichaAnimalScreen(animalId: animal.id)));
 
@@ -283,11 +302,18 @@ class _ListadoAnimalesScreenState extends State<ListadoAnimalesScreen> with Rout
                     ),
                     onImportado: _cargar,
                   ),
+                // Dos altas distintas: lo que entra de afuera y lo que nace en el rancho.
+                if (_puedeEditar)
+                  OutlinedButton.icon(
+                    onPressed: _nacimiento,
+                    icon: const Icon(Icons.child_friendly_outlined),
+                    label: const Text('Registrar nacimiento'),
+                  ),
                 if (_puedeEditar)
                   FilledButton.icon(
                     onPressed: _agregar,
                     icon: const Icon(Icons.add),
-                    label: const Text('Agregar animales'),
+                    label: const Text('Registrar ingreso'),
                   ),
               ],
             ),
@@ -492,12 +518,12 @@ class _ListadoAnimalesScreenState extends State<ListadoAnimalesScreen> with Rout
           : _EstadoVacio(
               icono: Icons.pets_outlined,
               titulo: 'No hay animales registrados aún',
-              subtitulo: _puedeEditar ? 'Cargá los primeros con «Agregar animales».' : null,
+              subtitulo: _puedeEditar ? 'Cargá los primeros con «Registrar ingreso».' : null,
               accion: _puedeEditar
                   ? FilledButton.icon(
                       onPressed: _agregar,
                       icon: const Icon(Icons.add),
-                      label: const Text('Agregar animales'),
+                      label: const Text('Registrar ingreso'),
                     )
                   : null,
             );

@@ -3,6 +3,7 @@ using GanaderiaPro.Application.DTOs;
 using GanaderiaPro.Application.Exceptions;
 using GanaderiaPro.Application.Interfaces;
 using GanaderiaPro.Domain.Entities;
+using GanaderiaPro.Domain.Planes;
 
 namespace GanaderiaPro.Application.Services;
 
@@ -13,17 +14,29 @@ public class PrenezService : IPrenezService
     private readonly IAnimalRepository _animalRepository;
     private readonly ICurrentUserContext _currentUser;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IControlLimitesPlan? _limitesPlan;
+    private readonly ICorralRepository? _corralRepository;
+    private readonly IMovimientoCorralRepository? _movimientoRepository;
+
+    // Un parto bovino trae a lo sumo trillizos.
+    public const int MaximoCriasPorParto = 3;
 
     public PrenezService(
         IPrenezRepository prenezRepository,
         IAnimalRepository animalRepository,
         ICurrentUserContext currentUser,
-        IUnitOfWork unitOfWork)
+        IUnitOfWork unitOfWork,
+        IControlLimitesPlan? limitesPlan = null,
+        ICorralRepository? corralRepository = null,
+        IMovimientoCorralRepository? movimientoRepository = null)
     {
         _prenezRepository = prenezRepository;
         _animalRepository = animalRepository;
         _currentUser = currentUser;
         _unitOfWork = unitOfWork;
+        _limitesPlan = limitesPlan;
+        _corralRepository = corralRepository;
+        _movimientoRepository = movimientoRepository;
     }
 
     // De la más reciente a la más antigua.
@@ -112,11 +125,176 @@ public class PrenezService : IPrenezService
                 $"El parto se registra desde los {Prenez.DiasMinimosParto} días del servicio (desde el {prenez.PartoDesde:dd/MM/yyyy}); antes es un aborto.");
         }
 
+        // Las crías se validan antes de tocar nada: si una tiene un error, no se guarda el parto.
+        var crias = await PrepararCriasAsync(animal, request);
+        var aviso = await UbicarCriasAsync(animal, crias);
+
         prenez.FechaParto = request.FechaParto;
         prenez.PartoRegistradoPorId = _currentUser.UsuarioId;
+        foreach (var cria in crias)
+        {
+            _animalRepository.Agregar(cria);
+        }
         await _unitOfWork.GuardarCambiosAsync();
 
-        return ToResponse(prenez);
+        return ToResponse(prenez) with { Crias = crias.Select(AnimalService.ToResponse).ToList(), Aviso = aviso };
+    }
+
+    // Nacimiento desde Animales: si la madre tiene una preñez abierta, es su parto;
+    // si no (por ejemplo, el servicio no se registró), solo se registran las crías.
+    public async Task<NacimientoResponse> RegistrarNacimientoAsync(Guid madreId, RegistrarNacimientoRequest request)
+    {
+        var madre = await ObtenerAnimalDelRanchoAsync(madreId);
+        ValidarHembraActiva(madre);
+
+        if (request.Crias is not { Count: > 0 })
+        {
+            throw new ReglaDeNegocioException("Cargá al menos una cría.");
+        }
+
+        var abierta = (await _prenezRepository.ListarPorAnimalAsync(madre.Id)).FirstOrDefault(p => p.Abierta);
+        if (abierta is not null)
+        {
+            var parto = await RegistrarPartoAsync(madre.Id, abierta.Id, new RegistrarPartoRequest(request.FechaNacimiento, request.Crias));
+            return new NacimientoResponse(parto.Crias ?? Array.Empty<AnimalResponse>(), true, parto.Aviso);
+        }
+
+        if (request.FechaNacimiento > FechaRancho.Hoy())
+        {
+            throw new ReglaDeNegocioException("La fecha de nacimiento no puede ser futura.");
+        }
+
+        if (madre.FechaNacimiento is { } nacimientoMadre && request.FechaNacimiento <= nacimientoMadre)
+        {
+            throw new ReglaDeNegocioException("La fecha de nacimiento debe ser posterior al nacimiento de la madre.");
+        }
+
+        var crias = await PrepararCriasAsync(madre, new RegistrarPartoRequest(request.FechaNacimiento, request.Crias));
+        var aviso = await UbicarCriasAsync(madre, crias);
+        foreach (var cria in crias)
+        {
+            _animalRepository.Agregar(cria);
+        }
+        await _unitOfWork.GuardarCambiosAsync();
+
+        return new NacimientoResponse(crias.Select(AnimalService.ToResponse).ToList(), false, aviso);
+    }
+
+    // Cada cría es un animal nuevo nacido en el rancho: hija de la madre, de su
+    // misma raza y con la fecha del parto como nacimiento.
+    private async Task<List<Animal>> PrepararCriasAsync(Animal madre, RegistrarPartoRequest request)
+    {
+        var pedidas = request.Crias ?? Array.Empty<CriaRequest>();
+        if (pedidas.Count > MaximoCriasPorParto)
+        {
+            throw new ReglaDeNegocioException($"Un parto puede registrar hasta {MaximoCriasPorParto} crías.");
+        }
+
+        var crias = new List<Animal>();
+        var aretes = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < pedidas.Count; i++)
+        {
+            var pedida = pedidas[i];
+            var prefijo = pedidas.Count == 1 ? "Cría" : $"Cría {i + 1}";
+            if (!Enum.IsDefined(pedida.Sexo))
+            {
+                throw new ReglaDeNegocioException($"{prefijo}: elegí el sexo.");
+            }
+
+            var datos = new RegistrarAnimalRequest(
+                pedida.Arete,
+                pedida.Sexo,
+                madre.Raza,
+                Peso: null,
+                Nombre: pedida.Nombre,
+                FechaNacimiento: request.FechaParto,
+                PesoNacimiento: pedida.PesoNacimiento,
+                Color: pedida.Color);
+
+            if (AnimalService.ValidarDatos(datos) is { } error)
+            {
+                throw new ReglaDeNegocioException($"{prefijo}: {error}");
+            }
+
+            var arete = AnimalService.NormalizarIdentificacion(pedida.Arete);
+            if (!aretes.Add(arete))
+            {
+                throw new ReglaDeNegocioException($"{prefijo}: la identificación {arete} está repetida en este parto.");
+            }
+
+            // RN-01: única en el rancho, incluso entre animales dados de baja.
+            if (await _animalRepository.ExisteAreteAsync(madre.RanchoId, arete))
+            {
+                throw new ReglaDeNegocioException($"{prefijo}: ya existe un animal con la identificación '{arete}' en este rancho.");
+            }
+
+            crias.Add(new Animal
+            {
+                Id = Guid.NewGuid(),
+                RanchoId = madre.RanchoId,
+                Arete = arete,
+                Sexo = pedida.Sexo,
+                Raza = madre.Raza,
+                Nombre = string.IsNullOrWhiteSpace(pedida.Nombre) ? null : pedida.Nombre.Trim(),
+                FechaNacimiento = request.FechaParto,
+                PesoNacimiento = pedida.PesoNacimiento,
+                Color = string.IsNullOrWhiteSpace(pedida.Color) ? null : pedida.Color.Trim(),
+                Estado = EstadoAnimal.Activo,
+                FechaRegistro = DateTime.UtcNow,
+                Origen = OrigenAnimal.Nacimiento,
+                MadreId = madre.Id,
+                Madre = madre,
+            });
+        }
+
+        // RN-11: las crías también ocupan lugar en el plan.
+        if (crias.Count > 0 && _limitesPlan is not null)
+        {
+            await _limitesPlan.VerificarAsync(RecursoPlan.Animales, crias.Count);
+        }
+
+        return crias;
+    }
+
+    // Las crías quedan en el corral de la madre. Si no hay lugar (RN-07), quedan
+    // sin corral y se avisa para asignarlas después.
+    private async Task<string?> UbicarCriasAsync(Animal madre, List<Animal> crias)
+    {
+        if (crias.Count == 0 || madre.CorralId is not { } corralId || _corralRepository is null)
+        {
+            return null;
+        }
+
+        var corral = await _corralRepository.ObtenerPorIdAsync(madre.RanchoId, corralId);
+        if (corral is null || !corral.Activo)
+        {
+            return null;
+        }
+
+        var ocupados = (await _corralRepository.ListarAnimalesActivosAsync(corral.Id)).Count;
+        if (ocupados + crias.Count > corral.Capacidad)
+        {
+            return crias.Count == 1
+                ? $"El corral «{corral.Nombre}» de la madre está lleno: la cría quedó sin corral."
+                : $"El corral «{corral.Nombre}» de la madre no tiene lugar para {crias.Count} crías: quedaron sin corral.";
+        }
+
+        foreach (var cria in crias)
+        {
+            cria.CorralId = corral.Id;
+            cria.Corral = corral;
+            _movimientoRepository?.Agregar(new MovimientoCorral
+            {
+                Id = Guid.NewGuid(),
+                AnimalId = cria.Id,
+                CorralDestinoId = corral.Id,
+                CorralDestino = corral.Nombre,
+                Fecha = DateTime.UtcNow,
+                UsuarioId = _currentUser.UsuarioId,
+            });
+        }
+
+        return null;
     }
 
     // RC-10: «Confirmada» deja la preñez abierta; «Vacía» la cierra. Uno por preñez.

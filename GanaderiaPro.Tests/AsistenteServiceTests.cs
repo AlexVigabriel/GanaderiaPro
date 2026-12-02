@@ -114,6 +114,37 @@ public class AsistenteServiceTests
         });
     }
 
+    [Theory]
+    [InlineData(RolUsuario.Propietario)]
+    [InlineData(RolUsuario.Socio)]
+    [InlineData(RolUsuario.Veterinario)]
+    [InlineData(RolUsuario.EncargadoCorrales)]
+    [InlineData(RolUsuario.EncargadoIngreso)]
+    public async Task PreguntasSugeridas_SonHastaCuatroGenericasYSeRespondenParaCadaRol(RolUsuario rol)
+    {
+        var servicio = CrearServicio(rol);
+        var ejemplos = servicio.EjemplosDelUsuario();
+
+        Assert.InRange(ejemplos.Count, 1, AsistenteService.MaximoEjemplos);
+        foreach (var e in ejemplos)
+        {
+            Assert.DoesNotContain(e, c => char.IsDigit(c));
+            var respuesta = await servicio.ConsultarAsync(e);
+            Assert.True(respuesta.Reconocida, e);
+            Assert.DoesNotContain("no tiene acceso", respuesta.Respuesta);
+        }
+    }
+
+    [Fact]
+    public void PreguntasSugeridas_DependenDelArea()
+    {
+        Assert.Contains("¿Cuántas vacunaciones pendientes hay?", AsistenteService.EjemplosPara(RolUsuario.Veterinario));
+        Assert.Contains("¿Cuántos animales hay en cada corral?", AsistenteService.EjemplosPara(RolUsuario.EncargadoCorrales));
+        Assert.DoesNotContain("¿Cuántos animales hay en cada corral?", AsistenteService.EjemplosPara(RolUsuario.Veterinario));
+        Assert.DoesNotContain("¿Cuántas vacunaciones pendientes hay?", AsistenteService.EjemplosPara(RolUsuario.EncargadoCorrales));
+        Assert.Equal(AsistenteService.Ejemplos, AsistenteService.EjemplosPara(RolUsuario.Socio));
+    }
+
     [Fact]
     public async Task PesoPromedioDeUnCorral_NoConfundeElNumeroConUnArete()
     {
