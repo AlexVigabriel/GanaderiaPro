@@ -102,7 +102,8 @@ void main() {
     await abrir(tester, const ListadoAnimalesScreen());
 
     expect(find.text('Solo consulta'), findsOneWidget);
-    expect(find.text('Agregar animales'), findsNothing);
+    expect(find.text('Registrar ingreso'), findsNothing);
+    expect(find.text('Registrar nacimiento'), findsNothing);
     expect(find.byTooltip('Editar'), findsNothing);
     expect(find.byTooltip('Eliminar'), findsNothing);
     expect(find.byTooltip('Registrar baja'), findsNothing);
@@ -114,7 +115,8 @@ void main() {
     await abrir(tester, const ListadoAnimalesScreen());
 
     expect(find.text('Solo consulta'), findsNothing);
-    expect(find.text('Agregar animales'), findsOneWidget);
+    expect(find.text('Registrar ingreso'), findsOneWidget);
+    expect(find.text('Registrar nacimiento'), findsOneWidget);
     expect(find.byTooltip('Editar'), findsOneWidget);
     expect(find.byTooltip('Registrar baja'), findsOneWidget);
   });

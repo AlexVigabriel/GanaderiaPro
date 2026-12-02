@@ -122,7 +122,7 @@ public class OrigenAnimalTests
         Mock<IUnitOfWork> Uow,
         List<Animal> Agregados);
 
-    private static Contexto Crear(Animal madre, Corral? corral = null, int ocupados = 0)
+    private static Contexto Crear(Animal madre, Corral? corral = null, int ocupados = 0, bool conPrenez = true)
     {
         var prenez = new Prenez
         {
@@ -138,6 +138,7 @@ public class OrigenAnimalTests
         animales.Setup(r => r.Agregar(It.IsAny<Animal>())).Callback<Animal>(agregados.Add);
         var preneces = new Mock<IPrenezRepository>();
         preneces.Setup(r => r.ObtenerPorIdAsync(madre.Id, prenez.Id)).ReturnsAsync(prenez);
+        preneces.Setup(r => r.ListarPorAnimalAsync(madre.Id)).ReturnsAsync(conPrenez ? new List<Prenez> { prenez } : new List<Prenez>());
         var corrales = new Mock<ICorralRepository>();
         if (corral is not null)
         {
@@ -282,5 +283,74 @@ public class OrigenAnimalTests
         Assert.Null(Assert.Single(c.Agregados).CorralId);
         Assert.Contains("Corral Sur", r.Aviso);
         c.Movimientos.Verify(m => m.Agregar(It.IsAny<MovimientoCorral>()), Times.Never);
+    }
+
+    // ---------- Nacimiento registrado desde Animales ----------
+
+    [Fact]
+    public async Task Nacimiento_SinPrenezRegistrada_SoloRegistraLasCrias()
+    {
+        var madre = Madre();
+        var c = Crear(madre, conPrenez: false);
+
+        var r = await c.Servicio.RegistrarNacimientoAsync(madre.Id, new RegistrarNacimientoRequest(
+            Hoy.AddDays(-2), [new CriaRequest("AR-050", SexoAnimal.Hembra, 29)]));
+
+        var cria = Assert.Single(c.Agregados);
+        Assert.Equal(OrigenAnimal.Nacimiento, cria.Origen);
+        Assert.Equal(madre.Id, cria.MadreId);
+        Assert.Equal(Hoy.AddDays(-2), cria.FechaNacimiento);
+        Assert.False(r.CerroPrenez);
+        Assert.Null(c.Prenez.FechaParto);
+        c.Uow.Verify(x => x.GuardarCambiosAsync(), Times.Once);
+    }
+
+    [Fact]
+    public async Task Nacimiento_ConPrenezAbierta_SeRegistraComoSuParto()
+    {
+        var madre = Madre();
+        var c = Crear(madre);
+
+        var r = await c.Servicio.RegistrarNacimientoAsync(madre.Id, new RegistrarNacimientoRequest(
+            Hoy, [new CriaRequest("AR-051", SexoAnimal.Macho, 33)]));
+
+        Assert.True(r.CerroPrenez);
+        Assert.Equal(Hoy, c.Prenez.FechaParto);
+        Assert.Equal("AR-051", Assert.Single(r.Crias).Arete);
+    }
+
+    [Fact]
+    public async Task Nacimiento_SinCrias_SeRechaza()
+    {
+        var madre = Madre();
+        var c = Crear(madre, conPrenez: false);
+
+        var ex = await Assert.ThrowsAsync<ReglaDeNegocioException>(
+            () => c.Servicio.RegistrarNacimientoAsync(madre.Id, new RegistrarNacimientoRequest(Hoy, [])));
+
+        Assert.Contains("al menos una cría", ex.Message);
+    }
+
+    [Fact]
+    public async Task Nacimiento_ConFechaFutura_SeRechaza()
+    {
+        var madre = Madre();
+        var c = Crear(madre, conPrenez: false);
+
+        await Assert.ThrowsAsync<ReglaDeNegocioException>(() => c.Servicio.RegistrarNacimientoAsync(madre.Id,
+            new RegistrarNacimientoRequest(Hoy.AddDays(1), [new CriaRequest("AR-052", SexoAnimal.Hembra)])));
+
+        Assert.Empty(c.Agregados);
+    }
+
+    [Fact]
+    public async Task Nacimiento_DeUnMacho_SeRechaza()
+    {
+        var padre = Madre();
+        padre.Sexo = SexoAnimal.Macho;
+        var c = Crear(padre, conPrenez: false);
+
+        await Assert.ThrowsAsync<ReglaDeNegocioException>(() => c.Servicio.RegistrarNacimientoAsync(padre.Id,
+            new RegistrarNacimientoRequest(Hoy, [new CriaRequest("AR-053", SexoAnimal.Hembra)])));
     }
 }

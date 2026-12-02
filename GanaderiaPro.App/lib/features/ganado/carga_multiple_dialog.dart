@@ -199,7 +199,7 @@ class _CargaMultipleAnimalesState extends State<CargaMultipleAnimales> {
         errores['arete'] = 'Ya está pendiente de sincronizar';
       }
       // Si el error está en un campo del detalle, se abre para que se vea.
-      if (errores.containsKey('peso') || errores.containsKey('observaciones')) fila.detalleAbierto = true;
+      if (errores.containsKey('pesoNacimiento') || errores.containsKey('observaciones')) fila.detalleAbierto = true;
 
       fila.errores = errores;
       resumen.addAll(errores.values.map((e) => 'Fila ${i + 1}: $e'));
@@ -307,12 +307,12 @@ class _CargaMultipleAnimalesState extends State<CargaMultipleAnimales> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Agregar animales', style: tema.textTheme.headlineSmall),
+                      Text('Registrar ingreso de animales', style: tema.textTheme.headlineSmall),
                       const SizedBox(height: 4),
                       Text(
-                        'Ingreso de animales comprados o traídos de otro lugar. Completá la tabla y abrí el detalle '
-                        'de cada fila para sumar más datos. Los terneros nacidos en el rancho se registran desde la '
-                        'ficha de la madre, con «Registrar parto».',
+                        'Animales comprados o traídos de otro lugar. Completá la tabla y abrí el detalle de cada '
+                        'fila para sumar más datos. Los terneros nacidos en el rancho se cargan con «Registrar '
+                        'nacimiento».',
                         style: tema.textTheme.bodyMedium?.copyWith(color: tema.colorScheme.onSurfaceVariant),
                       ),
                     ],
@@ -532,7 +532,7 @@ class _CargaMultipleAnimalesState extends State<CargaMultipleAnimales> {
           columna('Sexo *', _FilaWidget.anchoSexo),
           columna('Raza *', _FilaWidget.anchoRaza),
           columna('Nacimiento *', _FilaWidget.anchoFecha),
-          columna('Peso al nacer (kg)', _FilaWidget.anchoPeso),
+          columna('Peso de ingreso (kg)', _FilaWidget.anchoPeso),
           columna('Acciones', _FilaWidget.anchoAcciones),
         ],
       ),
@@ -661,9 +661,9 @@ class _FilaWidget extends StatelessWidget {
               _celda(
                 anchoPeso,
                 TextField(
-                  controller: fila.pesoNacimiento,
+                  controller: fila.peso,
                   keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  decoration: _decoracion('pesoNacimiento', hint: 'kg'),
+                  decoration: _decoracion('peso', hint: 'kg'),
                   onChanged: (_) => onCambio(),
                 ),
               ),
@@ -723,11 +723,11 @@ class _FilaWidget extends StatelessWidget {
             width: 180,
             child: _etiquetado(
               tema,
-              'Peso actual (kg)',
+              'Peso al nacer (kg)',
               TextField(
-                controller: fila.peso,
+                controller: fila.pesoNacimiento,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: _decoracion('peso', hint: 'kg'),
+                decoration: _decoracion('pesoNacimiento', hint: 'Si se conoce'),
               ),
             ),
           ),

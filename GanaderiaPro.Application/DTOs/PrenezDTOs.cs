@@ -9,6 +9,12 @@ public record RegistrarServicioRequest(DateOnly FechaServicio, string? Observaci
 // rancho, hijo de la madre. Sin crías (por ejemplo, si nació muerta) solo se cierra la preñez.
 public record RegistrarPartoRequest(DateOnly FechaParto, IReadOnlyList<CriaRequest>? Crias = null);
 
+// Nacimiento registrado desde Animales: se elige la madre y se cargan las crías.
+// Si la madre tiene una preñez abierta, se registra como su parto y la cierra.
+public record RegistrarNacimientoRequest(DateOnly FechaNacimiento, IReadOnlyList<CriaRequest> Crias);
+
+public record NacimientoResponse(IReadOnlyList<AnimalResponse> Crias, bool CerroPrenez, string? Aviso);
+
 public record CriaRequest(
     string Arete,
     SexoAnimal Sexo,

@@ -73,12 +73,12 @@ Debajo se ve cuánto usás de tu plan (animales, colaboradores y socios).
 
 Hay dos formas de registrar un animal, según cómo llegó al rancho:
 
-- **Ingreso (compra o traslado):** desde **Animales → Agregar animales**, con la fecha de ingreso y la procedencia.
-- **Nacimiento en el rancho:** desde la ficha de la madre, al **Registrar parto** (ver *Reproducción* más abajo). La cría queda vinculada a la madre.
+- **Ingreso (compra o traslado):** **Animales → Registrar ingreso**, con la fecha de ingreso, la procedencia y el peso de ingreso.
+- **Nacimiento en el rancho:** **Animales → Registrar nacimiento**: elegís la madre, la fecha y las crías (identificación, sexo, peso al nacer). Si la madre tenía una preñez abierta, queda registrado como su parto. También se puede hacer desde la ficha de la madre con **Registrar parto**.
 
 Para un ingreso:
 
-1. **Animales → Agregar animales.**
+1. **Animales → Registrar ingreso.**
 2. Se abre una tabla: cada fila es un animal. Completá:
    - **Identificación \*** (el número del arete): solo letras, números y guiones; se escribe en mayúsculas y no puede repetirse en el rancho, ni siquiera con animales dados de baja.
    - **Nombre** (opcional), **Sexo \***, **Raza \***, **Fecha de nacimiento \*** (no futura, hasta 25 años atrás) y **Peso al nacer** (opcional, entre 10 y 80 kg).

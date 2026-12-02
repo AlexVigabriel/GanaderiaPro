@@ -140,6 +140,46 @@ public class PrenezService : IPrenezService
         return ToResponse(prenez) with { Crias = crias.Select(AnimalService.ToResponse).ToList(), Aviso = aviso };
     }
 
+    // Nacimiento desde Animales: si la madre tiene una preñez abierta, es su parto;
+    // si no (por ejemplo, el servicio no se registró), solo se registran las crías.
+    public async Task<NacimientoResponse> RegistrarNacimientoAsync(Guid madreId, RegistrarNacimientoRequest request)
+    {
+        var madre = await ObtenerAnimalDelRanchoAsync(madreId);
+        ValidarHembraActiva(madre);
+
+        if (request.Crias is not { Count: > 0 })
+        {
+            throw new ReglaDeNegocioException("Cargá al menos una cría.");
+        }
+
+        var abierta = (await _prenezRepository.ListarPorAnimalAsync(madre.Id)).FirstOrDefault(p => p.Abierta);
+        if (abierta is not null)
+        {
+            var parto = await RegistrarPartoAsync(madre.Id, abierta.Id, new RegistrarPartoRequest(request.FechaNacimiento, request.Crias));
+            return new NacimientoResponse(parto.Crias ?? Array.Empty<AnimalResponse>(), true, parto.Aviso);
+        }
+
+        if (request.FechaNacimiento > FechaRancho.Hoy())
+        {
+            throw new ReglaDeNegocioException("La fecha de nacimiento no puede ser futura.");
+        }
+
+        if (madre.FechaNacimiento is { } nacimientoMadre && request.FechaNacimiento <= nacimientoMadre)
+        {
+            throw new ReglaDeNegocioException("La fecha de nacimiento debe ser posterior al nacimiento de la madre.");
+        }
+
+        var crias = await PrepararCriasAsync(madre, new RegistrarPartoRequest(request.FechaNacimiento, request.Crias));
+        var aviso = await UbicarCriasAsync(madre, crias);
+        foreach (var cria in crias)
+        {
+            _animalRepository.Agregar(cria);
+        }
+        await _unitOfWork.GuardarCambiosAsync();
+
+        return new NacimientoResponse(crias.Select(AnimalService.ToResponse).ToList(), false, aviso);
+    }
+
     // Cada cría es un animal nuevo nacido en el rancho: hija de la madre, de su
     // misma raza y con la fecha del parto como nacimiento.
     private async Task<List<Animal>> PrepararCriasAsync(Animal madre, RegistrarPartoRequest request)
