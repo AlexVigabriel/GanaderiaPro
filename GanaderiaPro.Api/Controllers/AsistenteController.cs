@@ -1,6 +1,5 @@
 using GanaderiaPro.Application.DTOs;
 using GanaderiaPro.Application.Interfaces;
-using GanaderiaPro.Application.Services;
 using GanaderiaPro.Api.Permisos;
 using GanaderiaPro.Domain.Permisos;
 using Microsoft.AspNetCore.Authorization;
@@ -30,5 +29,5 @@ public class AsistenteController : ControllerBase
         Ok(await _asistenteService.ConsultarAsync(pregunta));
 
     [HttpGet("ejemplos")]
-    public ActionResult<IReadOnlyList<string>> Ejemplos() => Ok(AsistenteService.Ejemplos);
+    public ActionResult<IReadOnlyList<string>> Ejemplos() => Ok(_asistenteService.EjemplosDelUsuario());
 }

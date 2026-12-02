@@ -8,6 +8,8 @@ import '../../core/reproduccion.dart';
 import '../../core/sesion_actual.dart';
 import '../../core/validaciones_animal.dart';
 import '../../core/widgets/componentes.dart';
+import 'ficha_animal_screen.dart';
+import 'parto_dialog.dart';
 
 // HU-56: preñez y parto en la ficha de una hembra.
 class TarjetaReproduccion extends StatefulWidget {
@@ -22,6 +24,8 @@ class TarjetaReproduccion extends StatefulWidget {
 class _TarjetaReproduccionState extends State<TarjetaReproduccion> {
   final _api = ApiClient();
   late Future<List<Prenez>> _futuro = _api.listarPreneces(widget.animal.id);
+  // Crías nacidas en el rancho, registradas al cargar los partos.
+  late Future<List<Animal>> _futuroCrias = _api.listarCrias(widget.animal.id);
 
   // Solo hembras activas y roles con escritura en Reproducción (HU-34).
   bool get _puedeEditar => widget.animal.activo && SesionActual.instancia.puedeEditar(Modulos.reproduccion);
@@ -30,6 +34,7 @@ class _TarjetaReproduccionState extends State<TarjetaReproduccion> {
     if (!mounted) return;
     setState(() {
       _futuro = _api.listarPreneces(widget.animal.id);
+      _futuroCrias = _api.listarCrias(widget.animal.id);
     });
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(mensaje)));
   }
@@ -82,15 +87,19 @@ class _TarjetaReproduccionState extends State<TarjetaReproduccion> {
     if (_todaviaNo(prenez.partoDesde, 'El parto se registra desde los 260 días del servicio; antes es un aborto.')) {
       return;
     }
-    final datos = await _pedirFecha(
-      titulo: 'Registrar parto',
-      etiqueta: 'Fecha del parto',
-      boton: 'Registrar parto',
-      primeraFecha: prenez.partoDesde,
-      ayuda: 'Al registrar el parto, la preñez se cierra.',
-    );
+    // El parto registra también las crías como animales nacidos en el rancho.
+    final datos = await pedirDatosParto(context, madre: widget.animal, partoDesde: prenez.partoDesde);
     if (datos == null) return;
-    await _guardar(() => _api.registrarParto(widget.animal.id, prenez.id, fecha: datos.$1), 'Parto registrado.');
+    var mensaje = 'Parto registrado.';
+    await _guardar(() async {
+      final r = await _api.registrarParto(widget.animal.id, prenez.id, fecha: datos.fecha, crias: datos.crias);
+      mensaje = switch (r.aretes.length) {
+        0 => 'Parto registrado.',
+        1 => 'Parto registrado. Cría ${r.aretes.first} registrada como nacida en el rancho.',
+        _ => 'Parto registrado. Crías ${r.aretes.join(' y ')} registradas como nacidas en el rancho.',
+      };
+      if (r.aviso != null) mensaje = '$mensaje ${r.aviso}';
+    }, () => mensaje);
   }
 
   // RC-10: «Vacía» cierra la preñez; «Confirmada» la deja abierta.
@@ -228,10 +237,11 @@ class _TarjetaReproduccionState extends State<TarjetaReproduccion> {
     );
   }
 
-  Future<void> _guardar(Future<void> Function() accion, String mensaje) async {
+  // El mensaje puede depender de la respuesta: por eso también se acepta una función.
+  Future<void> _guardar(Future<void> Function() accion, Object mensaje) async {
     try {
       await accion();
-      _recargar(mensaje);
+      _recargar(mensaje is String Function() ? mensaje() : mensaje as String);
     } on ApiException catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.mensaje)));
     } catch (_) {
@@ -320,6 +330,40 @@ class _TarjetaReproduccionState extends State<TarjetaReproduccion> {
     );
   }
 
+  // Crías de esta madre nacidas en el rancho. Si no tiene o no cargan, no se muestra nada.
+  Widget _crias(ThemeData tema) => FutureBuilder<List<Animal>>(
+    future: _futuroCrias,
+    builder: (context, snapshot) {
+      final crias = snapshot.data ?? const <Animal>[];
+      if (snapshot.hasError || crias.isEmpty) return const SizedBox.shrink();
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 16),
+          Text('Crías nacidas en el rancho (${crias.length})', style: tema.textTheme.titleSmall),
+          const SizedBox(height: 6),
+          for (final c in crias)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              leading: Icon(c.sexo == 'Macho' ? Icons.male : Icons.female, color: tema.colorScheme.primary),
+              title: Text(c.nombre == null ? c.arete : '${c.arete} · ${c.nombre}'),
+              subtitle: Text([
+                if (c.fechaNacimiento != null) 'Nació el ${formatearFecha(c.fechaNacimiento!)}',
+                if (c.pesoNacimiento != null) formatearPeso(c.pesoNacimiento),
+                c.corral ?? 'Sin corral',
+                if (!c.activo) c.estado,
+              ].join(' · ')),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => FichaAnimalScreen(animalId: c.id)),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     final tema = Theme.of(context);
@@ -393,6 +437,7 @@ class _TarjetaReproduccionState extends State<TarjetaReproduccion> {
                     ),
                   for (final p in preneces.where((p) => !p.abierta)) _FilaPrenez(prenez: p),
                 ],
+                _crias(tema),
               ],
             );
           },

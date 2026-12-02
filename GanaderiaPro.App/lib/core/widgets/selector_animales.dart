@@ -7,8 +7,14 @@ String textoAnimal(Animal animal) => animal.nombre == null ? animal.arete : '${a
 
 // Abre la lista de animales activos con búsqueda y casillas. Devuelve los
 // elegidos, o null si se canceló. Se usa en Sanidad y en Corrales.
-Future<List<Animal>?> elegirAnimales(BuildContext context, {List<Animal> iniciales = const []}) =>
-    showDialog<List<Animal>>(context: context, builder: (_) => _Selector(iniciales: iniciales));
+// Con [soloSinCorral] (al armar un corral) se listan primero los animales
+// sin corral, y los que ya están en otro aparecen solo si se pide, para no
+// vaciar otro corral sin querer.
+Future<List<Animal>?> elegirAnimales(BuildContext context, {List<Animal> iniciales = const [], bool soloSinCorral = false}) =>
+    showDialog<List<Animal>>(
+      context: context,
+      builder: (_) => _Selector(iniciales: iniciales, soloSinCorral: soloSinCorral),
+    );
 
 // Muestra los animales elegidos y el botón para cambiarlos.
 class CampoAnimales extends StatelessWidget {
@@ -75,9 +81,10 @@ class CampoAnimales extends StatelessWidget {
 // Lista de animales activos con búsqueda y casillas; "Todos" elige los que
 // se ven con el filtro actual.
 class _Selector extends StatefulWidget {
-  const _Selector({required this.iniciales});
+  const _Selector({required this.iniciales, required this.soloSinCorral});
 
   final List<Animal> iniciales;
+  final bool soloSinCorral;
 
   @override
   State<_Selector> createState() => _SelectorState();
@@ -87,11 +94,14 @@ class _SelectorState extends State<_Selector> {
   late final Future<List<Animal>> _animales = ApiClient().buscarAnimales(estado: 'Activo');
   late final _elegidos = {for (final a in widget.iniciales) a.id: a};
   String _filtro = '';
+  // Arranca mostrando los de otros corrales si ya venía alguno elegido.
+  late bool _incluirConCorral = !widget.soloSinCorral || widget.iniciales.any((a) => a.corral != null);
 
   List<Animal> _visibles(List<Animal> todos) {
+    final disponibles = _incluirConCorral ? todos : todos.where((a) => a.corral == null).toList();
     final f = _filtro.trim().toLowerCase();
-    if (f.isEmpty) return todos;
-    return todos
+    if (f.isEmpty) return disponibles;
+    return disponibles
         .where((a) => a.arete.toLowerCase().contains(f) || (a.nombre ?? '').toLowerCase().contains(f) || a.raza.toLowerCase().contains(f))
         .toList();
   }
@@ -126,6 +136,18 @@ class _SelectorState extends State<_Selector> {
                     ),
                     onChanged: (v) => setState(() => _filtro = v),
                   ),
+                  if (widget.soloSinCorral)
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      dense: true,
+                      value: _incluirConCorral,
+                      title: const Text('Incluir animales que ya están en otro corral'),
+                      subtitle: const Text('Si los elegís, se mueven a este corral.'),
+                      onChanged: (v) => setState(() {
+                        _incluirConCorral = v;
+                        if (!v) _elegidos.removeWhere((_, a) => a.corral != null);
+                      }),
+                    ),
                   const SizedBox(height: 8),
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
@@ -147,7 +169,14 @@ class _SelectorState extends State<_Selector> {
                         : snapshot.hasError
                         ? const Center(child: Text('No se pudo cargar la lista de animales.'))
                         : visibles.isEmpty
-                        ? const Center(child: Text('No hay animales activos que coincidan.'))
+                        ? Center(
+                            child: Text(
+                              _incluirConCorral
+                                  ? 'No hay animales activos que coincidan.'
+                                  : 'No hay animales sin corral. Activá la opción de arriba para elegir de otros corrales.',
+                              textAlign: TextAlign.center,
+                            ),
+                          )
                         : ListView.builder(
                             itemCount: visibles.length,
                             itemBuilder: (context, i) {

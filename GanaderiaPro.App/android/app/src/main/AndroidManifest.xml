@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- La app habla con la API por la red. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- La API del proyecto corre en http (sin certificado) dentro de la red local. -->
     <application
-        android:label="ganaderia_pro_app"
+        android:label="GanaderíaPro"
+        android:usesCleartextTraffic="true"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

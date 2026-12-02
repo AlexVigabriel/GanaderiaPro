@@ -41,7 +41,10 @@ void main() {
   testWidgets('El peso al nacer fuera de 15 a 60 kg muestra el error', (tester) async {
     await abrir(tester);
     await tester.enterText(campo(0, 0), 'AR-001');
-    await tester.enterText(campo(0, 2), '95');
+    // En el ingreso, la columna es el peso actual; el peso al nacer va en el detalle.
+    await tester.tap(find.byTooltip('Abrir detalle'));
+    await tester.pump();
+    await tester.enterText(campo(0, 3), '95');
     await tester.pump();
 
     await tester.tap(find.text('Cargar 1 animal'));
@@ -84,12 +87,12 @@ void main() {
 
   testWidgets('El lapiz abre el detalle de la fila', (tester) async {
     await abrir(tester);
-    expect(find.text('Peso actual (kg)'), findsNothing);
+    expect(find.text('Peso al nacer (kg)'), findsNothing);
 
     await tester.tap(find.byTooltip('Abrir detalle'));
     await tester.pump();
 
-    expect(find.text('Peso actual (kg)'), findsOneWidget);
+    expect(find.text('Peso al nacer (kg)'), findsOneWidget);
     expect(find.text('Color'), findsOneWidget);
     expect(find.text('Observaciones'), findsOneWidget);
   });

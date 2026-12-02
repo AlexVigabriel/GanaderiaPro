@@ -1,0 +1,52 @@
+# Despliegue gratuito en Render (Blueprint): API, app web y sitio público.
+# La base de datos va aparte, en Neon (plan gratis sin vencimiento): al crear
+# el Blueprint, Render pide pegar su URL de conexión en DATABASE_URL.
+
+services:
+  # API .NET en Docker. En el plan gratis se duerme tras 15 min sin uso y
+  # tarda alrededor de un minuto en despertar.
+  - type: web
+    name: ganaderiapro-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./GanaderiaPro.Api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/salud
+    envVars:
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Jwt__SigningKey
+        generateValue: true
+      - key: Db__MigrarAlIniciar
+        value: "true"
+
+  # App Flutter compilada para la web.
+  - type: web
+    name: ganaderiapro-app
+    runtime: static
+    buildCommand: >-
+      git clone https://github.com/flutter/flutter.git --depth 1 -b stable "$HOME/flutter" &&
+      export PATH="$HOME/flutter/bin:$PATH" &&
+      cd GanaderiaPro.App &&
+      flutter build web --release --dart-define=API_URL=https://$API_HOST
+    staticPublishPath: ./GanaderiaPro.App/build/web
+    envVars:
+      - key: API_HOST
+        fromService:
+          type: web
+          name: ganaderiapro-api
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+
+  # Sitio público (HTML estático). Sus botones llevan a la app desplegada.
+  - type: web
+    name: ganaderiapro-sitio
+    runtime: static
+    buildCommand: >-
+      sed -i "s#http://localhost:8090/\##https://$APP_HOST/\##" GanaderiaPro.SitioPublico/js/script.js
+    staticPublishPath: ./GanaderiaPro.SitioPublico
+    envVars:
+      - key: APP_HOST
+        fromService:
+          type: web
+          name: ganaderiapro-app
+          envVarKey: RENDER_EXTERNAL_HOSTNAME

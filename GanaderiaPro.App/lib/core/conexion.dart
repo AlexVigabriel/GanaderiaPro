@@ -3,8 +3,11 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
-// Dirección del backend (local en desarrollo).
-const urlServidor = 'http://localhost:5199';
+// Dirección del backend. En la web y en la PC es localhost; en un celular
+// "localhost" es el propio teléfono, así que se compila con la IP de la PC:
+//   flutter build apk --dart-define=API_URL=http://192.168.1.50:5199
+// En el emulador de Android la PC se ve como 10.0.2.2.
+const urlServidor = String.fromEnvironment('API_URL', defaultValue: 'http://localhost:5199');
 
 // HU-46: sabe si el servidor responde y cuántos registros esperan
 // sincronizarse. No alcanza con saber si hay Wi-Fi: puede haber red y que el

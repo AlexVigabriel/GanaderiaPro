@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using System.Text;
 using System.Text.Json.Serialization;
+using GanaderiaPro.Api;
 using GanaderiaPro.Api.Permisos;
 using GanaderiaPro.Application.Common;
 using GanaderiaPro.Application.Interfaces;
@@ -26,17 +27,24 @@ builder.Services.AddControllers(options => options.Filters.Add<PermisoPorModuloF
 builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<GanaderiaProDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseNpgsql(CadenaConexion.ANpgsql(builder.Configuration.GetConnectionString("DefaultConnection"))));
 
-// Solo para desarrollo local: permite que la app Flutter (que corre en otro
-// puerto) llame a esta API desde el navegador sin que CORS la bloquee.
-const string PoliticaCorsDesarrollo = "DesarrolloFlutter";
-if (builder.Environment.IsDevelopment())
-{
-    builder.Services.AddCors(options =>
-        options.AddPolicy(PoliticaCorsDesarrollo, policy =>
-            policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader()));
-}
+// La app Flutter y el sitio público corren en otro origen (otro puerto en
+// local, otro dominio desplegado). La API se autentica con un token en el
+// encabezado, no con cookies, así que aceptar cualquier origen es seguro.
+// Para restringirlo, Cors:Origenes lista los permitidos separados por coma.
+const string PoliticaCors = "AppGanaderiaPro";
+var origenesPermitidos = (builder.Configuration["Cors:Origenes"] ?? "")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+builder.Services.AddCors(options =>
+    options.AddPolicy(PoliticaCors, policy =>
+    {
+        if (origenesPermitidos.Length > 0)
+            policy.WithOrigins(origenesPermitidos);
+        else
+            policy.AllowAnyOrigin();
+        policy.AllowAnyMethod().AllowAnyHeader();
+    }));
 
 builder.Services.AddHttpContextAccessor();
 
@@ -121,12 +129,20 @@ builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
+// En el despliegue no hay quien corra `dotnet ef database update`: con
+// Db:MigrarAlIniciar=true la API crea o actualiza las tablas al arrancar.
+if (app.Configuration.GetValue<bool>("Db:MigrarAlIniciar"))
+{
+    using var alcance = app.Services.CreateScope();
+    alcance.ServiceProvider.GetRequiredService<GanaderiaProDbContext>().Database.Migrate();
+}
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
-    app.UseCors(PoliticaCorsDesarrollo);
 }
+app.UseCors(PoliticaCors);
 
 app.UseHttpsRedirection();
 

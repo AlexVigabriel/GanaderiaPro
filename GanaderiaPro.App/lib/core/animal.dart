@@ -22,6 +22,11 @@ class Animal {
     this.detalleCausaMuerte,
     this.corralId,
     this.corral,
+    this.origen = 'Ingreso',
+    this.fechaIngreso,
+    this.procedencia,
+    this.madreId,
+    this.madreArete,
   });
 
   final String id;
@@ -47,6 +52,15 @@ class Animal {
   // HU-23: corral donde está (null si no está en ninguno).
   final String? corralId;
   final String? corral;
+  // Ingreso: comprado o traído de otro lugar (con fecha y procedencia).
+  // Nacimiento: nacido en el rancho, registrado al cargar el parto de la madre.
+  final String origen;
+  final DateTime? fechaIngreso;
+  final String? procedencia;
+  final String? madreId;
+  final String? madreArete;
+
+  bool get nacidoEnElRancho => origen == 'Nacimiento';
 
   // Texto de la causa para mostrar: el detalle escrito si fue "Otra".
   String? get textoCausaMuerte =>
@@ -57,6 +71,7 @@ class Animal {
   factory Animal.fromJson(Map<String, dynamic> json) {
     final nacimiento = json['fechaNacimiento'] as String?;
     final baja = json['fechaBaja'] as String?;
+    final ingreso = json['fechaIngreso'] as String?;
     return Animal(
       id: json['id'] as String,
       arete: json['arete'] as String,
@@ -78,6 +93,11 @@ class Animal {
       detalleCausaMuerte: json['detalleCausaMuerte'] as String?,
       corralId: json['corralId'] as String?,
       corral: json['corral'] as String?,
+      origen: json['origen'] as String? ?? 'Ingreso',
+      fechaIngreso: ingreso == null ? null : DateTime.parse(ingreso),
+      procedencia: json['procedencia'] as String?,
+      madreId: json['madreId'] as String?,
+      madreArete: json['madreArete'] as String?,
     );
   }
 }
@@ -95,6 +115,8 @@ class DatosAnimal {
     this.color,
     this.observaciones,
     this.castrado = false,
+    this.fechaIngreso,
+    this.procedencia,
   });
 
   final String arete;
@@ -107,6 +129,9 @@ class DatosAnimal {
   final String? color;
   final String? observaciones;
   final bool castrado;
+  // Solo para ingresos (compra o traslado). Sin fecha, el servidor usa la de hoy.
+  final DateTime? fechaIngreso;
+  final String? procedencia;
 
   Map<String, dynamic> toJson() => {
     'arete': arete,
@@ -120,6 +145,8 @@ class DatosAnimal {
     'observaciones': observaciones,
     // La castración solo aplica a machos.
     'castrado': sexo == 'Macho' && castrado,
+    'fechaIngreso': fechaIngreso == null ? null : fechaIso(fechaIngreso!),
+    'procedencia': procedencia,
   };
 
   // HU-45.1: para leer los animales guardados en el dispositivo.
@@ -136,11 +163,31 @@ class DatosAnimal {
       color: json['color'] as String?,
       observaciones: json['observaciones'] as String?,
       castrado: json['castrado'] as bool? ?? false,
+      fechaIngreso: json['fechaIngreso'] == null ? null : DateTime.parse(json['fechaIngreso'] as String),
+      procedencia: json['procedencia'] as String?,
     );
   }
 
   static String fechaIso(DateTime fecha) =>
       '${fecha.year.toString().padLeft(4, '0')}-${fecha.month.toString().padLeft(2, '0')}-${fecha.day.toString().padLeft(2, '0')}';
+}
+
+// Una cría del parto: se registra como animal nacido en el rancho, hijo de la
+// madre, con su raza y la fecha del parto como nacimiento.
+class DatosCria {
+  const DatosCria({required this.arete, required this.sexo, this.pesoNacimiento, this.nombre});
+
+  final String arete;
+  final String sexo;
+  final double? pesoNacimiento;
+  final String? nombre;
+
+  Map<String, dynamic> toJson() => {
+    'arete': arete,
+    'sexo': sexo,
+    'pesoNacimiento': pesoNacimiento,
+    'nombre': nombre,
+  };
 }
 
 // HU-54: cambio de estado. Para Vendido o Fallecido lleva la fecha; para

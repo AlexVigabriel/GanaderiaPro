@@ -27,6 +27,9 @@ class _EditarAnimalScreenState extends State<EditarAnimalScreen> {
   late final _pesoNacimiento = TextEditingController(text: _textoPeso(widget.animal.pesoNacimiento));
   late final _peso = TextEditingController(text: _textoPeso(widget.animal.peso));
   late final _observaciones = TextEditingController(text: widget.animal.observaciones ?? '');
+  late final _procedencia = TextEditingController(text: widget.animal.procedencia ?? '');
+  late DateTime? _ingreso = widget.animal.fechaIngreso;
+  String? _errorIngreso;
   late String _sexo = widget.animal.sexo;
   late String _raza = widget.animal.raza;
   late String? _color = widget.animal.color;
@@ -42,7 +45,7 @@ class _EditarAnimalScreenState extends State<EditarAnimalScreen> {
 
   @override
   void dispose() {
-    for (final c in [_arete, _nombre, _pesoNacimiento, _peso, _observaciones]) {
+    for (final c in [_arete, _nombre, _pesoNacimiento, _peso, _observaciones, _procedencia]) {
       c.dispose();
     }
     _baja.dispose();
@@ -51,11 +54,15 @@ class _EditarAnimalScreenState extends State<EditarAnimalScreen> {
 
   Future<void> _guardar() async {
     final errorFecha = validarFechaNacimiento(_nacimiento);
-    setState(() => _errorNacimiento = errorFecha);
+    final errorIngreso = widget.animal.nacidoEnElRancho ? null : validarFechaIngreso(_ingreso, _nacimiento);
+    setState(() {
+      _errorNacimiento = errorFecha;
+      _errorIngreso = errorIngreso;
+    });
     final formularioValido = _formKey.currentState!.validate();
     final bajaValida = _estado == 'Activo' || _baja.validar(_estado, _nacimiento);
     setState(() {});
-    if (!formularioValido || errorFecha != null || !bajaValida) return;
+    if (!formularioValido || errorFecha != null || errorIngreso != null || !bajaValida) return;
 
     setState(() => _guardando = true);
     try {
@@ -72,6 +79,8 @@ class _EditarAnimalScreenState extends State<EditarAnimalScreen> {
           color: _color,
           observaciones: _observaciones.text.trim().isEmpty ? null : _observaciones.text.trim(),
           castrado: _castrado,
+          fechaIngreso: _ingreso,
+          procedencia: _procedencia.text.trim().isEmpty ? null : _procedencia.text.trim(),
         ),
       );
       // El estado se guarda aparte: cambia a Vendido/Fallecido con sus datos,
@@ -231,6 +240,41 @@ class _EditarAnimalScreenState extends State<EditarAnimalScreen> {
                                   validator: (v) => validarPeso(v, nacimiento: _nacimiento),
                                 ),
                               ),
+                              // Los nacidos en el rancho vienen del parto; los demás tienen datos de ingreso.
+                              if (widget.animal.nacidoEnElRancho)
+                                campo(
+                                  'Origen',
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 12),
+                                    child: Text(
+                                      'Nacido en el rancho${widget.animal.madreArete == null ? '' : ' · madre ${widget.animal.madreArete}'}',
+                                    ),
+                                  ),
+                                  completo: true,
+                                )
+                              else ...[
+                                campo(
+                                  'Fecha de ingreso',
+                                  CampoFecha(
+                                    valor: _ingreso,
+                                    titulo: 'Fecha de ingreso',
+                                    primeraFecha: _nacimiento,
+                                    errorText: _errorIngreso,
+                                    onChanged: (f) => setState(() {
+                                      _ingreso = f;
+                                      _errorIngreso = null;
+                                    }),
+                                  ),
+                                ),
+                                campo(
+                                  'Procedencia',
+                                  TextFormField(
+                                    controller: _procedencia,
+                                    decoration: const InputDecoration(hintText: 'Ej. Feria de Montero, Estancia San José'),
+                                    validator: (v) => validarObservacion(v, 100),
+                                  ),
+                                ),
+                              ],
                               campo(
                                 'Observaciones',
                                 TextFormField(
